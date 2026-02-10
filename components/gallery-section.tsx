@@ -1,22 +1,25 @@
-import Image from "next/image"
+import Image from 'next/image';
+import Gallery1 from '@/assets/images/arkell.jpeg';
+import Gallery2 from '@/assets/images/truscott-3.jpeg';
+import Gallery3 from '@/assets/images/ellis-6.jpeg';
 
 const images = [
   {
-    src: "/images/gallery-1.jpg",
-    alt: "Couple portrait in golden hour light",
-    span: "md:col-span-2 md:row-span-2",
+    src: Gallery1,
+    alt: 'Family portrait in a natural park setting',
+    span: 'md:col-span-2 md:row-span-2',
   },
   {
-    src: "/images/gallery-2.jpg",
-    alt: "Family portrait in a natural park setting",
-    span: "",
+    src: Gallery2,
+    alt: 'Couple portrait in golden hour light',
+    span: '',
   },
   {
-    src: "/images/gallery-3.jpg",
-    alt: "Large family group portrait outdoors",
-    span: "",
+    src: Gallery3,
+    alt: 'Engagment portrait by a lake',
+    span: '',
   },
-]
+];
 
 export function GallerySection() {
   return (
@@ -35,7 +38,7 @@ export function GallerySection() {
               className={`group relative aspect-[4/3] overflow-hidden ${image.span}`}
             >
               <Image
-                src={image.src || "/placeholder.svg"}
+                src={image.src || '/placeholder.svg'}
                 alt={image.alt}
                 fill
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -46,5 +49,5 @@ export function GallerySection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

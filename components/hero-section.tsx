@@ -1,11 +1,12 @@
-import Image from "next/image"
-import Link from "next/link"
+import Image from 'next/image';
+import Link from 'next/link';
+import MainPhoto from '@/assets/images/hero.jpg';
 
 export function HeroSection() {
   return (
     <section className="relative flex min-h-screen items-center justify-center overflow-hidden">
       <Image
-        src="/images/hero.jpg"
+        src={MainPhoto}
         alt="Golden hour portrait photography session"
         fill
         className="object-cover"
@@ -20,8 +21,8 @@ export function HeroSection() {
           Moments Worth Remembering
         </h1>
         <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-background/80">
-          Professional portrait sessions for couples and families.
-          Capturing authentic connections in natural light.
+          Professional portrait sessions for couples and families. Capturing
+          authentic connections in natural light.
         </p>
         <Link
           href="#booking"
@@ -31,5 +32,5 @@ export function HeroSection() {
         </Link>
       </div>
     </section>
-  )
+  );
 }
