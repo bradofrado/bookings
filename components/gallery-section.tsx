@@ -23,7 +23,7 @@ const images = [
 
 export function GallerySection() {
   return (
-    <section id="gallery" className="bg-muted py-24 md:py-32">
+    <section id="gallery" className="bg-brand-sand/40 py-24 md:py-32">
       <div className="mx-auto max-w-6xl px-6">
         <p className="text-center text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground">
           Recent Work

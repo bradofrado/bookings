@@ -12,7 +12,7 @@ export function HeroSection() {
         className="object-cover"
         priority
       />
-      <div className="absolute inset-0 bg-foreground/40" />
+      <div className="absolute inset-0 bg-brand-charcoal/50" />
       <div className="relative z-10 mx-auto max-w-3xl px-6 text-center">
         <p className="mb-4 text-xs font-medium uppercase tracking-[0.3em] text-background/80">
           Portrait Photography
@@ -26,7 +26,7 @@ export function HeroSection() {
         </p>
         <Link
           href="#booking"
-          className="mt-10 inline-block rounded-none border border-background bg-transparent px-8 py-3 text-xs font-medium uppercase tracking-[0.2em] text-background transition-colors hover:bg-background hover:text-foreground"
+          className="mt-10 inline-block rounded-none border-2 border-brand-ivory bg-brand-teal/90 px-8 py-3 text-xs font-medium uppercase tracking-[0.2em] text-brand-ivory transition-all hover:bg-brand-ivory hover:text-brand-charcoal hover:border-brand-teal"
         >
           Book Your Session
         </Link>

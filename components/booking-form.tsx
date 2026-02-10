@@ -116,8 +116,8 @@ export function BookingForm() {
   if (submitted) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent bg-accent/10">
-          <Check className="h-8 w-8 text-accent" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-brand-teal bg-brand-teal/10">
+          <Check className="h-8 w-8 text-brand-teal" />
         </div>
         <h3 className="mt-6 font-serif text-2xl text-foreground">
           Booking Request Sent
@@ -143,7 +143,7 @@ export function BookingForm() {
             setNotes('');
             setError(null);
           }}
-          className="mt-8 text-xs font-medium uppercase tracking-widest text-accent underline underline-offset-4 transition-colors hover:text-foreground"
+          className="mt-8 text-xs font-medium uppercase tracking-widest text-brand-teal underline underline-offset-4 transition-colors hover:text-brand-charcoal"
         >
           Book Another Session
         </button>
@@ -183,7 +183,7 @@ export function BookingForm() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="rounded-none border-border bg-card text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-accent"
+              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-brand-teal"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -200,7 +200,7 @@ export function BookingForm() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="rounded-none border-border bg-card text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-accent"
+              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-brand-teal"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -217,7 +217,7 @@ export function BookingForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="rounded-none border-border bg-card text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-accent"
+              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-brand-teal"
             />
           </div>
         </div>
@@ -239,8 +239,8 @@ export function BookingForm() {
                 className={cn(
                   'group flex flex-col items-start gap-3 border p-5 text-left transition-all',
                   isSelected
-                    ? 'border-accent bg-accent/5 ring-1 ring-accent'
-                    : 'border-border bg-card hover:border-foreground/30'
+                    ? 'border-brand-teal bg-brand-teal/5 ring-2 ring-brand-teal shadow-lg'
+                    : 'border-brand-taupe/40 bg-white hover:border-brand-teal/50'
                 )}
               >
                 <div className="flex w-full items-start justify-between">
@@ -254,8 +254,8 @@ export function BookingForm() {
                     className={cn(
                       'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors',
                       isSelected
-                        ? 'border-accent bg-accent text-accent-foreground'
-                        : 'border-border'
+                        ? 'border-brand-teal bg-brand-teal text-white'
+                        : 'border-brand-taupe'
                     )}
                   >
                     {isSelected && <Check className="h-3 w-3" />}
@@ -266,7 +266,7 @@ export function BookingForm() {
                     {option.description}
                   </p>
                 )}
-                <div className="flex w-full items-center justify-between border-t border-border pt-3">
+                <div className="flex w-full items-center justify-between border-t border-brand-taupe/30 pt-3">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     {option.duration} min
@@ -292,7 +292,7 @@ export function BookingForm() {
             <Label className="text-xs uppercase tracking-widest text-muted-foreground">
               Date
             </Label>
-            <div className="border border-border bg-card p-2">
+            <div className="border border-brand-taupe/40 bg-white p-2">
               <Calendar
                 mode="single"
                 selected={date}
@@ -330,8 +330,8 @@ export function BookingForm() {
                         className={cn(
                           'flex items-center justify-center gap-2 border px-4 py-3 text-sm transition-all',
                           isSelected
-                            ? 'border-accent bg-accent text-accent-foreground'
-                            : 'border-border bg-card text-foreground hover:border-foreground/30'
+                            ? 'border-brand-teal bg-brand-teal text-white shadow-md'
+                            : 'border-brand-taupe/40 bg-white text-foreground hover:border-brand-teal/50'
                         )}
                       >
                         <Clock className="h-3.5 w-3.5" />
@@ -342,7 +342,7 @@ export function BookingForm() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-1 items-center justify-center border border-dashed border-border bg-card p-12">
+              <div className="flex flex-1 items-center justify-center border border-dashed border-brand-taupe/40 bg-white p-12">
                 <p className="text-sm text-muted-foreground">
                   Select a date to see available times
                 </p>
@@ -368,8 +368,8 @@ export function BookingForm() {
                 className={cn(
                   'group relative aspect-[4/3] overflow-hidden border transition-all',
                   isSelected
-                    ? 'border-accent ring-2 ring-accent'
-                    : 'border-border hover:border-foreground/30'
+                    ? 'border-brand-teal ring-2 ring-brand-teal shadow-lg'
+                    : 'border-brand-taupe/40 hover:border-brand-teal/50'
                 )}
               >
                 {loc.imageUrl && (
@@ -386,8 +386,8 @@ export function BookingForm() {
                   className={cn(
                     'absolute inset-0 transition-colors',
                     isSelected
-                      ? 'bg-accent/20'
-                      : 'bg-foreground/20 group-hover:bg-foreground/30'
+                      ? 'bg-brand-teal/20'
+                      : 'bg-brand-charcoal/20 group-hover:bg-brand-charcoal/30'
                   )}
                 />
                 {/* Label */}
@@ -397,7 +397,7 @@ export function BookingForm() {
                     {loc.name}
                   </span>
                   {isSelected && (
-                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-teal text-white">
                       <Check className="h-3 w-3" />
                     </div>
                   )}
@@ -413,7 +413,7 @@ export function BookingForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-none border border-foreground bg-primary px-8 py-4 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground transition-colors hover:bg-accent hover:border-accent hover:text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full rounded-none border-2 border-brand-teal bg-brand-teal px-8 py-4 text-xs font-medium uppercase tracking-[0.2em] text-white transition-all hover:bg-brand-charcoal hover:border-brand-charcoal shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? 'Submitting...' : 'Request Booking'}
         </button>

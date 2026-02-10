@@ -2,11 +2,11 @@ import { Camera } from 'lucide-react';
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-card py-16">
+    <footer className="border-t border-brand-taupe/40 bg-brand-sand/30 py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-col items-center gap-6 text-center">
           <div className="flex items-center gap-2">
-            <Camera className="h-4 w-4 text-accent" />
+            <Camera className="h-4 w-4 text-brand-teal" />
             <span className="font-serif text-lg text-foreground">
               Meadow & Co
             </span>

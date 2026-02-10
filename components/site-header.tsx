@@ -1,12 +1,18 @@
-import { Camera } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export function SiteHeader() {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-brand-ivory/95 backdrop-blur-md border-b border-brand-taupe/30">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2">
-          <Camera className="h-5 w-5 text-accent" />
+          <Image
+            className="size-12"
+            src="/logo-small.svg"
+            alt="Meadow & Co"
+            width={100}
+            height={100}
+          />
           <span className="font-serif text-xl tracking-tight text-foreground">
             Meadow & Co
           </span>
@@ -33,7 +39,7 @@ export function SiteHeader() {
         </nav>
         <Link
           href="#booking"
-          className="rounded-none border border-foreground bg-primary px-5 py-2 text-xs font-medium uppercase tracking-widest text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
+          className="rounded-none border border-brand-teal bg-brand-teal px-5 py-2 text-xs font-medium uppercase tracking-widest text-brand-ivory transition-all hover:bg-brand-charcoal hover:border-brand-charcoal"
         >
           Book a Session
         </Link>

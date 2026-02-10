@@ -11,6 +11,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        brand: {
+          teal: '#618185',
+          ivory: '#FAF7F2',
+          sand: '#E8DED3',
+          taupe: '#CBBFB3',
+          charcoal: '#3A3A3A',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

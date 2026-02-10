@@ -38,9 +38,9 @@ export function ServicesSection() {
           {services.map((service) => (
             <div
               key={service.title}
-              className="group border border-border bg-card p-8 transition-colors hover:border-accent/40"
+              className="group border border-brand-taupe/40 bg-white p-8 transition-all hover:border-brand-teal hover:shadow-lg"
             >
-              <service.icon className="h-5 w-5 text-accent" />
+              <service.icon className="h-5 w-5 text-brand-teal" />
               <h3 className="mt-6 font-serif text-xl text-card-foreground">
                 {service.title}
               </h3>
@@ -51,7 +51,7 @@ export function ServicesSection() {
                 {service.options.map((option) => (
                   <span
                     key={option}
-                    className="border border-border px-3 py-1 text-xs tracking-wide text-muted-foreground"
+                    className="border border-brand-taupe/50 bg-brand-sand/30 px-3 py-1 text-xs tracking-wide text-brand-charcoal"
                   >
                     {option}
                   </span>

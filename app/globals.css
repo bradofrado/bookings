@@ -10,39 +10,47 @@
 
 @layer base {
   :root {
-    --background: 30 25% 96%;
-    --foreground: 30 10% 10%;
-    --card: 30 20% 98%;
-    --card-foreground: 30 10% 10%;
-    --popover: 30 20% 98%;
-    --popover-foreground: 30 10% 10%;
-    --primary: 30 10% 12%;
-    --primary-foreground: 30 25% 96%;
-    --secondary: 30 15% 90%;
-    --secondary-foreground: 30 10% 15%;
-    --muted: 30 12% 92%;
-    --muted-foreground: 30 5% 45%;
-    --accent: 22 60% 48%;
-    --accent-foreground: 30 25% 98%;
+    /* Brand colors as CSS variables */
+    --brand-teal: 188 15.7% 45.1%;
+    --brand-ivory: 37.5 50% 96.5%;
+    --brand-sand: 31.4 34.4% 86.9%;
+    --brand-taupe: 30 20% 74.9%;
+    --brand-charcoal: 0 0% 22.7%;
+
+    /* Semantic tokens using brand colors */
+    --background: 37.5 50% 96.5%; /* Creamy ivory */
+    --foreground: 0 0% 22.7%; /* Soft charcoal */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 22.7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 22.7%;
+    --primary: 188 15.7% 45.1%; /* Brand teal */
+    --primary-foreground: 37.5 50% 96.5%; /* Creamy ivory */
+    --secondary: 31.4 34.4% 86.9%; /* Warm sand */
+    --secondary-foreground: 0 0% 22.7%; /* Soft charcoal */
+    --muted: 31.4 34.4% 86.9%; /* Warm sand */
+    --muted-foreground: 30 20% 60%; /* Darker taupe for better readability */
+    --accent: 188 15.7% 45.1%; /* Brand teal */
+    --accent-foreground: 37.5 50% 96.5%; /* Creamy ivory */
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 30 15% 85%;
-    --input: 30 15% 85%;
-    --ring: 22 60% 48%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --destructive-foreground: 37.5 50% 96.5%;
+    --border: 30 20% 74.9%; /* Taupe */
+    --input: 31.4 34.4% 86.9%; /* Warm sand */
+    --ring: 188 15.7% 45.1%; /* Brand teal */
+    --chart-1: 188 15.7% 45.1%;
+    --chart-2: 31.4 34.4% 86.9%;
+    --chart-3: 30 20% 74.9%;
+    --chart-4: 37.5 50% 96.5%;
+    --chart-5: 0 0% 22.7%;
     --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 37.5 50% 96.5%; /* Creamy ivory */
+    --sidebar-foreground: 0 0% 22.7%; /* Soft charcoal */
+    --sidebar-primary: 188 15.7% 45.1%; /* Brand teal */
+    --sidebar-primary-foreground: 37.5 50% 96.5%; /* Creamy ivory */
+    --sidebar-accent: 31.4 34.4% 86.9%; /* Warm sand */
+    --sidebar-accent-foreground: 0 0% 22.7%; /* Soft charcoal */
+    --sidebar-border: 30 20% 74.9%; /* Taupe */
+    --sidebar-ring: 188 15.7% 45.1%; /* Brand teal */
   }
 }
 
