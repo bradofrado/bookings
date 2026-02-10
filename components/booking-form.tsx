@@ -57,13 +57,13 @@ export function BookingForm() {
           getActiveLocations(),
         ]);
 
-        if (servicesResult.success) {
+        if (servicesResult.success && servicesResult.data) {
           setServices(servicesResult.data);
         } else {
           setError(servicesResult.error || 'Failed to load services');
         }
 
-        if (locationsResult.success) {
+        if (locationsResult.success && locationsResult.data) {
           setLocations(locationsResult.data);
         } else {
           setError(locationsResult.error || 'Failed to load locations');

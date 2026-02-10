@@ -20,7 +20,10 @@ function parseTimeSlot(timeStr: string): string {
 }
 
 // Get active services for form dropdown
-export async function getActiveServices() {
+export async function getActiveServices(): Promise<
+  | { success: true; data: typeof bookingServices.$inferSelect[] }
+  | { success: false; error: string }
+> {
   try {
     const services = await db
       .select()
@@ -36,7 +39,10 @@ export async function getActiveServices() {
 }
 
 // Get active locations for form selection
-export async function getActiveLocations() {
+export async function getActiveLocations(): Promise<
+  | { success: true; data: typeof bookingLocations.$inferSelect[] }
+  | { success: false; error: string }
+> {
   try {
     const locations = await db
       .select()
