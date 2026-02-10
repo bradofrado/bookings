@@ -1,5 +1,5 @@
-import { Camera } from "lucide-react"
-import Link from "next/link"
+import { Camera } from 'lucide-react';
+import Link from 'next/link';
 
 export function SiteHeader() {
   return (
@@ -8,7 +8,7 @@ export function SiteHeader() {
         <Link href="/" className="flex items-center gap-2">
           <Camera className="h-5 w-5 text-accent" />
           <span className="font-serif text-xl tracking-tight text-foreground">
-            Arden Studio
+            Meadow & Co
           </span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
@@ -39,5 +39,5 @@ export function SiteHeader() {
         </Link>
       </div>
     </header>
-  )
+  );
 }

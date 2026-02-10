@@ -1,25 +1,33 @@
-import React from "react"
-import type { Metadata } from 'next'
-import { Playfair_Display, Inter } from 'next/font/google'
+import React from 'react';
+import type { Metadata } from 'next';
+import { Playfair_Display, Inter } from 'next/font/google';
 
-import './globals.css'
+import './globals.css';
 
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-serif' })
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-serif',
+});
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'Arden Studio | Portrait Photography',
-  description: 'Book your professional portrait photography session. Couples, families, and group sessions available.',
-}
+  title: 'Meadow & Co Photography',
+  description:
+    'Book your professional portrait photography session. Couples, families, and group sessions available.',
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
     <html lang="en">
-      <body className={`${playfair.variable} ${inter.variable} font-sans antialiased`}>{children}</body>
+      <body
+        className={`${playfair.variable} ${inter.variable} font-sans antialiased`}
+      >
+        {children}
+      </body>
     </html>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import { Camera } from "lucide-react"
+import { Camera } from 'lucide-react';
 
 export function SiteFooter() {
   return (
@@ -7,10 +7,13 @@ export function SiteFooter() {
         <div className="flex flex-col items-center gap-6 text-center">
           <div className="flex items-center gap-2">
             <Camera className="h-4 w-4 text-accent" />
-            <span className="font-serif text-lg text-foreground">Arden Studio</span>
+            <span className="font-serif text-lg text-foreground">
+              Meadow & Co
+            </span>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Professional portrait photography capturing authentic moments for couples and families.
+            Professional portrait photography capturing authentic moments for
+            couples and families.
           </p>
           <div className="flex items-center gap-8">
             <a
@@ -28,10 +31,10 @@ export function SiteFooter() {
             </a>
           </div>
           <p className="mt-4 text-xs text-muted-foreground/60">
-            {"Arden Studio. All rights reserved."}
+            {'Meadow & Co. All rights reserved.'}
           </p>
         </div>
       </div>
     </footer>
-  )
+  );
 }

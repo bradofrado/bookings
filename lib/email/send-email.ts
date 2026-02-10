@@ -14,7 +14,7 @@ interface EmailRequest {
 
 export async function sendEmail(request: EmailRequest) {
   return resend.emails.send({
-    from: '<Meadow & Co> comeadow.com',
+    from: 'Meadow & Co <info@comeadow.com>',
     to: request.to,
     subject: request.subject,
     html: request.html,
