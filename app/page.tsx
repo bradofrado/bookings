@@ -16,7 +16,7 @@ export default function Page() {
 
         {/* Booking Section */}
         <section id="booking" className="py-24 md:py-32">
-          <div className="mx-auto max-w-3xl px-6">
+          <div className="mx-auto max-w-4xl px-6">
             <p className="text-center text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground">
               Ready to Book?
             </p>
