@@ -13,24 +13,12 @@ import {
   getActiveServices,
   getActiveLocations,
   createBookingRequest,
+  getAvailableTimeSlotsForBooking,
 } from '@/lib/actions/booking.actions';
 import type {
   BookingService,
   BookingLocation,
 } from '@/lib/types/booking.types';
-
-const timeSlots = [
-  '8:00 AM',
-  '9:00 AM',
-  '10:00 AM',
-  '11:00 AM',
-  '1:00 PM',
-  '2:00 PM',
-  '3:00 PM',
-  '4:00 PM',
-  '5:00 PM',
-  '6:00 PM',
-];
 
 export function BookingForm() {
   const [name, setName] = React.useState('');
@@ -46,6 +34,9 @@ export function BookingForm() {
   const [error, setError] = React.useState<string | null>(null);
   const [services, setServices] = React.useState<BookingService[]>([]);
   const [locations, setLocations] = React.useState<BookingLocation[]>([]);
+  const [timeSlots, setTimeSlots] = React.useState<string[]>([]);
+  const [loadingSlots, setLoadingSlots] = React.useState(false);
+  const [slotsMessage, setSlotsMessage] = React.useState<string | null>(null);
 
   // Load services and locations on mount
   React.useEffect(() => {
@@ -77,6 +68,40 @@ export function BookingForm() {
 
     loadData();
   }, []);
+
+  // Load available time slots when date changes
+  React.useEffect(() => {
+    async function loadTimeSlots() {
+      if (!date) {
+        setTimeSlots([]);
+        setSlotsMessage(null);
+        return;
+      }
+
+      setLoadingSlots(true);
+      setSlotsMessage(null);
+      setTime(''); // Reset selected time when date changes
+
+      try {
+        const result = await getAvailableTimeSlotsForBooking(date);
+
+        if (result.success) {
+          setTimeSlots(result.data.timeSlots);
+          setSlotsMessage(result.data.message || null);
+        } else {
+          setTimeSlots([]);
+          setSlotsMessage(result.error);
+        }
+      } catch (err) {
+        setTimeSlots([]);
+        setSlotsMessage('Failed to load available time slots');
+      } finally {
+        setLoadingSlots(false);
+      }
+    }
+
+    loadTimeSlots();
+  }, [date]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -298,7 +323,6 @@ export function BookingForm() {
                 selected={date}
                 onSelect={(newDate) => {
                   setDate(newDate);
-                  setTime('');
                 }}
                 disabled={(day) => day < new Date()}
                 className="w-full"
@@ -319,27 +343,41 @@ export function BookingForm() {
                     {format(date, 'MMMM d, yyyy')}
                   </span>
                 </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {timeSlots.map((slot) => {
-                    const isSelected = time === slot;
-                    return (
-                      <button
-                        key={slot}
-                        type="button"
-                        onClick={() => setTime(slot)}
-                        className={cn(
-                          'flex items-center justify-center gap-2 border px-4 py-3 text-sm transition-all',
-                          isSelected
-                            ? 'border-brand-teal bg-brand-teal text-white shadow-md'
-                            : 'border-brand-taupe/40 bg-white text-foreground hover:border-brand-teal/50'
-                        )}
-                      >
-                        <Clock className="h-3.5 w-3.5" />
-                        {slot}
-                      </button>
-                    );
-                  })}
-                </div>
+                {loadingSlots ? (
+                  <div className="flex flex-1 items-center justify-center border border-dashed border-brand-taupe/40 bg-white p-12">
+                    <p className="text-sm text-muted-foreground">
+                      Loading available times...
+                    </p>
+                  </div>
+                ) : timeSlots.length === 0 ? (
+                  <div className="flex flex-1 items-center justify-center border border-dashed border-brand-taupe/40 bg-white p-12">
+                    <p className="text-sm text-muted-foreground">
+                      {slotsMessage || 'No available time slots for this date'}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {timeSlots.map((slot) => {
+                      const isSelected = time === slot;
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => setTime(slot)}
+                          className={cn(
+                            'flex items-center justify-center gap-2 border px-4 py-3 text-sm transition-all',
+                            isSelected
+                              ? 'border-brand-teal bg-brand-teal text-white shadow-md'
+                              : 'border-brand-taupe/40 bg-white text-foreground hover:border-brand-teal/50'
+                          )}
+                        >
+                          <Clock className="h-3.5 w-3.5" />
+                          {slot}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="flex flex-1 items-center justify-center border border-dashed border-brand-taupe/40 bg-white p-12">

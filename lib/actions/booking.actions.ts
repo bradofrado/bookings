@@ -5,8 +5,10 @@ import {
   bookingServices,
   bookingLocations,
   bookingRequests,
+  bookingAvailability,
+  bookingAvailabilityExceptions,
 } from '../db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and, lte, gte, or, isNull } from 'drizzle-orm';
 import { sendEmail } from '../email/send-email';
 import { format } from 'date-fns';
 import { formatPrice } from '../utils';
@@ -17,6 +19,41 @@ function parseTimeSlot(timeStr: string): string {
   const hours = time.getHours().toString().padStart(2, '0');
   const minutes = time.getMinutes().toString().padStart(2, '0');
   return `${hours}:${minutes}:00`;
+}
+
+// Helper: Convert "09:00:00" to "9:00 AM"
+function formatTimeSlot(time24: string): string {
+  const [hours, minutes] = time24.split(':');
+  const hour = parseInt(hours, 10);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const hour12 = hour % 12 || 12;
+  return `${hour12}:${minutes} ${ampm}`;
+}
+
+// Helper: Generate hourly time slots between start and end times
+function generateTimeSlots(
+  startTime: string,
+  endTime: string,
+  intervalMinutes: number = 60
+): string[] {
+  const slots: string[] = [];
+  const [startHour, startMinute] = startTime.split(':').map(Number);
+  const [endHour, endMinute] = endTime.split(':').map(Number);
+
+  let currentMinutes = startHour * 60 + startMinute;
+  const endMinutes = endHour * 60 + endMinute;
+
+  while (currentMinutes < endMinutes) {
+    const hours = Math.floor(currentMinutes / 60);
+    const minutes = currentMinutes % 60;
+    const time24 = `${hours.toString().padStart(2, '0')}:${minutes
+      .toString()
+      .padStart(2, '0')}:00`;
+    slots.push(formatTimeSlot(time24));
+    currentMinutes += intervalMinutes;
+  }
+
+  return slots;
 }
 
 // Get active services for form dropdown
@@ -296,6 +333,274 @@ export async function createBookingRequest(formData: {
     return {
       success: false,
       error: 'Failed to submit booking request. Please try again.',
+    };
+  }
+}
+
+// Get available time slots for a given date
+export async function getAvailableSlots(date: Date): Promise<
+  | {
+      success: true;
+      data: {
+        slots: Array<{ startTime: string; endTime: string }>;
+        isBlackedOut: boolean;
+      };
+    }
+  | { success: false; error: string }
+> {
+  try {
+    // Format date for database query (YYYY-MM-DD)
+    const dateStr = format(date, 'yyyy-MM-dd');
+
+    // Get day of week (0 = Sunday, 6 = Saturday)
+    const dayOfWeek = date.getDay();
+
+    // Check for exceptions on this specific date
+    const exceptions = await db
+      .select()
+      .from(bookingAvailabilityExceptions)
+      .where(eq(bookingAvailabilityExceptions.date, dateStr));
+
+    // Check if the day is completely blacked out
+    const blackoutException = exceptions.find(
+      (ex) => ex.type === 'blackout' && ex.allDay
+    );
+
+    if (blackoutException) {
+      return {
+        success: true,
+        data: {
+          slots: [],
+          isBlackedOut: true,
+        },
+      };
+    }
+
+    // Check for custom hours exception
+    const customHoursException = exceptions.find(
+      (ex) => ex.type === 'customHours'
+    );
+
+    // If there are custom hours, use those instead of regular availability
+    if (customHoursException && customHoursException.startTime && customHoursException.endTime) {
+      return {
+        success: true,
+        data: {
+          slots: [
+            {
+              startTime: customHoursException.startTime,
+              endTime: customHoursException.endTime,
+            },
+          ],
+          isBlackedOut: false,
+        },
+      };
+    }
+
+    // Get regular availability for this day of week
+    const regularAvailability = await db
+      .select()
+      .from(bookingAvailability)
+      .where(
+        and(
+          eq(bookingAvailability.dayOfWeek, dayOfWeek),
+          eq(bookingAvailability.isActive, true),
+          // Check if date is within effective date range
+          or(
+            isNull(bookingAvailability.effectiveFrom),
+            lte(bookingAvailability.effectiveFrom, dateStr)
+          ),
+          or(
+            isNull(bookingAvailability.effectiveUntil),
+            gte(bookingAvailability.effectiveUntil, dateStr)
+          )
+        )
+      );
+
+    // Filter out any time slots that have partial blackouts
+    const partialBlackouts = exceptions.filter(
+      (ex) => ex.type === 'blackout' && !ex.allDay && ex.startTime && ex.endTime
+    );
+
+    let availableSlots = regularAvailability.map((slot) => ({
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+    }));
+
+    // Remove slots that overlap with partial blackouts
+    if (partialBlackouts.length > 0) {
+      availableSlots = availableSlots.filter((slot) => {
+        return !partialBlackouts.some((blackout) => {
+          // Check if slot overlaps with blackout
+          // A slot overlaps if it starts before blackout ends AND ends after blackout starts
+          return (
+            slot.startTime < blackout.endTime! &&
+            slot.endTime > blackout.startTime!
+          );
+        });
+      });
+    }
+
+    return {
+      success: true,
+      data: {
+        slots: availableSlots,
+        isBlackedOut: false,
+      },
+    };
+  } catch (error) {
+    console.error('Failed to fetch available slots:', error);
+    return {
+      success: false,
+      error: 'Failed to load available time slots',
+    };
+  }
+}
+
+// Get formatted time slots for display in the UI
+export async function getFormattedTimeSlots(
+  date: Date,
+  intervalMinutes: number = 60
+): Promise<
+  | {
+      success: true;
+      data: {
+        timeSlots: string[];
+        isBlackedOut: boolean;
+        message?: string;
+      };
+    }
+  | { success: false; error: string }
+> {
+  try {
+    const result = await getAvailableSlots(date);
+
+    if (!result.success) {
+      return result;
+    }
+
+    if (result.data.isBlackedOut) {
+      return {
+        success: true,
+        data: {
+          timeSlots: [],
+          isBlackedOut: true,
+          message: 'This date is not available for bookings.',
+        },
+      };
+    }
+
+    // Generate individual time slots from the availability ranges
+    const allTimeSlots: string[] = [];
+
+    for (const slot of result.data.slots) {
+      const slotsForRange = generateTimeSlots(
+        slot.startTime,
+        slot.endTime,
+        intervalMinutes
+      );
+      allTimeSlots.push(...slotsForRange);
+    }
+
+    // Remove duplicates and sort
+    const uniqueSlots = Array.from(new Set(allTimeSlots)).sort((a, b) => {
+      const timeA = new Date(`2000-01-01 ${a}`);
+      const timeB = new Date(`2000-01-01 ${b}`);
+      return timeA.getTime() - timeB.getTime();
+    });
+
+    return {
+      success: true,
+      data: {
+        timeSlots: uniqueSlots,
+        isBlackedOut: false,
+        message:
+          uniqueSlots.length === 0
+            ? 'No available time slots for this date.'
+            : undefined,
+      },
+    };
+  } catch (error) {
+    console.error('Failed to generate formatted time slots:', error);
+    return {
+      success: false,
+      error: 'Failed to load time slots',
+    };
+  }
+}
+
+// Get available time slots excluding already booked times
+export async function getAvailableTimeSlotsForBooking(
+  date: Date,
+  intervalMinutes: number = 60
+): Promise<
+  | {
+      success: true;
+      data: {
+        timeSlots: string[];
+        isBlackedOut: boolean;
+        message?: string;
+      };
+    }
+  | { success: false; error: string }
+> {
+  try {
+    // Get all formatted time slots for the date
+    const slotsResult = await getFormattedTimeSlots(date, intervalMinutes);
+
+    if (!slotsResult.success) {
+      return slotsResult;
+    }
+
+    if (slotsResult.data.isBlackedOut) {
+      return slotsResult;
+    }
+
+    // Format date for database query (YYYY-MM-DD)
+    const dateStr = format(date, 'yyyy-MM-dd');
+
+    // Get all confirmed or pending bookings for this date
+    const existingBookings = await db
+      .select({
+        requestedTime: bookingRequests.requestedTime,
+      })
+      .from(bookingRequests)
+      .where(
+        and(
+          eq(bookingRequests.requestedDate, dateStr),
+          or(
+            eq(bookingRequests.status, 'confirmed'),
+            eq(bookingRequests.status, 'pending')
+          )
+        )
+      );
+
+    // Convert booked times to "9:00 AM" format
+    const bookedTimes = existingBookings.map((booking) =>
+      formatTimeSlot(booking.requestedTime)
+    );
+
+    // Filter out booked times
+    const availableSlots = slotsResult.data.timeSlots.filter(
+      (slot) => !bookedTimes.includes(slot)
+    );
+
+    return {
+      success: true,
+      data: {
+        timeSlots: availableSlots,
+        isBlackedOut: false,
+        message:
+          availableSlots.length === 0
+            ? 'All time slots are booked for this date.'
+            : undefined,
+      },
+    };
+  } catch (error) {
+    console.error('Failed to get available time slots for booking:', error);
+    return {
+      success: false,
+      error: 'Failed to load available time slots',
     };
   }
 }
