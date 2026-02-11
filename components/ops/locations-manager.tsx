@@ -39,10 +39,12 @@ import {
   createLocation,
   updateLocation,
   deleteLocation,
+  reorderLocations,
 } from '@/lib/actions/ops.actions';
 import type { BookingLocation } from '@/lib/types/booking.types';
 import { UploadImageDialog } from '../upload/upload-image-dialog';
 import Image from 'next/image';
+import { DraggableList } from '@/components/ui/draggable-list';
 
 interface LocationsManagerProps {
   initialLocations: BookingLocation[];
@@ -137,6 +139,22 @@ export function LocationsManager({
     const result = await deleteLocation(id);
     if (result.success) {
       setLocations((prev) => prev.filter((l) => l.id !== id));
+    }
+  }
+
+  async function handleReorder(reorderedLocations: BookingLocation[]) {
+    const updates = reorderedLocations.map((location, index) => ({
+      ...location,
+      displayOrder: index,
+    }));
+
+    setLocations(updates);
+
+    const result = await reorderLocations(
+      updates.map((l) => ({ id: l.id, displayOrder: l.displayOrder }))
+    );
+    if (!result.success) {
+      setLocations(locations);
     }
   }
 
@@ -268,9 +286,7 @@ export function LocationsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-xs uppercase tracking-wider">
-                Order
-              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider"></TableHead>
               <TableHead className="text-xs uppercase tracking-wider">
                 Name
               </TableHead>
@@ -299,91 +315,98 @@ export function LocationsManager({
                 </TableCell>
               </TableRow>
             ) : (
-              locations.map((location) => (
-                <TableRow key={location.id}>
-                  <TableCell className="font-mono text-sm">
-                    {location.displayOrder}
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    <div className="flex items-center gap-2">
-                      {location.imageUrl && (
-                        <Image
-                          className="size-10 rounded-md object-cover"
-                          src={location.imageUrl}
-                          alt={location.name}
-                          width={100}
-                          height={100}
-                        />
-                      )}
-                      {location.name}
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
-                    {location.value}
-                  </TableCell>
-                  <TableCell className="max-w-[200px] truncate text-sm text-muted-foreground">
-                    {location.address || '---'}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={location.isActive ? 'default' : 'secondary'}
-                      className={
-                        location.isActive
-                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100'
-                          : ''
-                      }
-                    >
-                      {location.isActive ? 'Active' : 'Inactive'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8"
-                        onClick={() => openEdit(location)}
+              <DraggableList
+                items={locations}
+                onReorder={handleReorder}
+                getItemId={(location) => location.id}
+                renderItem={(location, { button, attributes }) => (
+                  <TableRow {...attributes}>
+                    <TableCell className="font-mono text-sm">
+                      {button}
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        {location.imageUrl && (
+                          <Image
+                            className="size-10 rounded-md object-cover"
+                            src={location.imageUrl}
+                            alt={location.name}
+                            width={100}
+                            height={100}
+                          />
+                        )}
+                        {location.name}
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {location.value}
+                    </TableCell>
+                    <TableCell className="max-w-[200px] truncate text-sm text-muted-foreground">
+                      {location.address || '---'}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={location.isActive ? 'default' : 'secondary'}
+                        className={
+                          location.isActive
+                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100'
+                            : ''
+                        }
                       >
-                        <Pencil className="size-3.5" />
-                        <span className="sr-only">Edit</span>
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 text-destructive hover:text-destructive"
-                          >
-                            <Trash2 className="size-3.5" />
-                            <span className="sr-only">Delete</span>
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Delete location?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will permanently delete &quot;{location.name}
-                              &quot;. This action cannot be undone and may fail
-                              if existing bookings reference this location.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(location.id)}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        {location.isActive ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          onClick={() => openEdit(location)}
+                        >
+                          <Pencil className="size-3.5" />
+                          <span className="sr-only">Edit</span>
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-8 text-destructive hover:text-destructive"
                             >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+                              <Trash2 className="size-3.5" />
+                              <span className="sr-only">Delete</span>
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Delete location?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will permanently delete &quot;
+                                {location.name}
+                                &quot;. This action cannot be undone and may
+                                fail if existing bookings reference this
+                                location.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDelete(location.id)}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              />
             )}
           </TableBody>
         </Table>

@@ -88,6 +88,27 @@ export async function deleteService(id: number) {
   }
 }
 
+export async function reorderServices(
+  updates: Array<{ id: number; displayOrder: number }>
+) {
+  try {
+    await db.transaction(async (tx) => {
+      for (const { id, displayOrder } of updates) {
+        await tx
+          .update(bookingServices)
+          .set({ displayOrder, updatedAt: new Date() })
+          .where(eq(bookingServices.id, id));
+      }
+    });
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const };
+  } catch (error) {
+    console.error('Failed to reorder services:', error);
+    return { success: false as const, error: 'Failed to reorder services' };
+  }
+}
+
 // ─── Locations ───────────────────────────────────────────────────────────────
 
 export async function getAllLocations() {
@@ -160,6 +181,27 @@ export async function deleteLocation(id: number) {
       success: false as const,
       error: 'Failed to delete location. It may be referenced by existing bookings.',
     };
+  }
+}
+
+export async function reorderLocations(
+  updates: Array<{ id: number; displayOrder: number }>
+) {
+  try {
+    await db.transaction(async (tx) => {
+      for (const { id, displayOrder } of updates) {
+        await tx
+          .update(bookingLocations)
+          .set({ displayOrder, updatedAt: new Date() })
+          .where(eq(bookingLocations.id, id));
+      }
+    });
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const };
+  } catch (error) {
+    console.error('Failed to reorder locations:', error);
+    return { success: false as const, error: 'Failed to reorder locations' };
   }
 }
 

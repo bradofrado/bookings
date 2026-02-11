@@ -41,8 +41,10 @@ import {
   createService,
   updateService,
   deleteService,
+  reorderServices,
 } from '@/lib/actions/ops.actions';
 import type { BookingService } from '@/lib/types/booking.types';
+import { DraggableList } from '@/components/ui/draggable-list';
 
 interface ServicesManagerProps {
   initialServices: BookingService[];
@@ -102,7 +104,12 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
       displayOrder: parseInt(form.displayOrder, 10) || 0,
     };
 
-    if (!payload.value || !payload.label || isNaN(payload.price) || isNaN(payload.duration)) {
+    if (
+      !payload.value ||
+      !payload.label ||
+      isNaN(payload.price) ||
+      isNaN(payload.duration)
+    ) {
       setError('Please fill in all required fields with valid values.');
       setLoading(false);
       return;
@@ -139,6 +146,20 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
     }
   }
 
+  async function handleReorder(reorderedServices: BookingService[]) {
+    setServices(reorderedServices);
+
+    const updates = reorderedServices.map((service, index) => ({
+      id: service.id,
+      displayOrder: index,
+    }));
+
+    const result = await reorderServices(updates);
+    if (!result.success) {
+      setServices(services);
+    }
+  }
+
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
@@ -166,18 +187,14 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
               </DialogTitle>
             </DialogHeader>
             <div className="flex flex-col gap-4 py-4">
-              {error && (
-                <p className="text-sm text-destructive">{error}</p>
-              )}
+              {error && <p className="text-sm text-destructive">{error}</p>}
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="svc-value">Slug / Value</Label>
                 <Input
                   id="svc-value"
                   placeholder="e.g. brand-shoot"
                   value={form.value}
-                  onChange={(e) =>
-                    setForm({ ...form, value: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, value: e.target.value })}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -186,9 +203,7 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
                   id="svc-label"
                   placeholder="e.g. Brand Shoot"
                   value={form.label}
-                  onChange={(e) =>
-                    setForm({ ...form, label: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, label: e.target.value })}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -269,7 +284,11 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
                 disabled={loading}
                 className="bg-foreground text-background hover:bg-foreground/90"
               >
-                {loading ? 'Saving...' : editingId !== null ? 'Update' : 'Create'}
+                {loading
+                  ? 'Saving...'
+                  : editingId !== null
+                  ? 'Update'
+                  : 'Create'}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -280,94 +299,119 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-xs uppercase tracking-wider">Order</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Label</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Slug</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Price</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Duration</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Status</TableHead>
-              <TableHead className="text-right text-xs uppercase tracking-wider">Actions</TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Order
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Label
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Slug
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Price
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Duration
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Status
+              </TableHead>
+              <TableHead className="text-right text-xs uppercase tracking-wider">
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {services.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
+                <TableCell
+                  colSpan={7}
+                  className="py-8 text-center text-sm text-muted-foreground"
+                >
                   No services yet. Add one to get started.
                 </TableCell>
               </TableRow>
             ) : (
-              services.map((service) => (
-                <TableRow key={service.id}>
-                  <TableCell className="font-mono text-sm">
-                    {service.displayOrder}
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    {service.label}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
-                    {service.value}
-                  </TableCell>
-                  <TableCell>{formatPrice(service.price)}</TableCell>
-                  <TableCell>{service.duration} min</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={service.isActive ? 'default' : 'secondary'}
-                      className={
-                        service.isActive
-                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100'
-                          : ''
-                      }
-                    >
-                      {service.isActive ? 'Active' : 'Inactive'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8"
-                        onClick={() => openEdit(service)}
+              <DraggableList
+                items={services}
+                onReorder={handleReorder}
+                getItemId={(service) => service.id}
+                renderItem={(service, options) => (
+                  <TableRow {...options.attributes}>
+                    <TableCell className="font-mono text-sm">
+                      {options.button}
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {service.label}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {service.value}
+                    </TableCell>
+                    <TableCell>{formatPrice(service.price)}</TableCell>
+                    <TableCell>{service.duration} min</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={service.isActive ? 'default' : 'secondary'}
+                        className={
+                          service.isActive
+                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100'
+                            : ''
+                        }
                       >
-                        <Pencil className="size-3.5" />
-                        <span className="sr-only">Edit</span>
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 text-destructive hover:text-destructive"
-                          >
-                            <Trash2 className="size-3.5" />
-                            <span className="sr-only">Delete</span>
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete service?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will permanently delete &quot;{service.label}&quot;.
-                              This action cannot be undone and may fail if existing
-                              bookings reference this service.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(service.id)}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        {service.isActive ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          onClick={() => openEdit(service)}
+                        >
+                          <Pencil className="size-3.5" />
+                          <span className="sr-only">Edit</span>
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-8 text-destructive hover:text-destructive"
                             >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+                              <Trash2 className="size-3.5" />
+                              <span className="sr-only">Delete</span>
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Delete service?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will permanently delete &quot;
+                                {service.label}&quot;. This action cannot be
+                                undone and may fail if existing bookings
+                                reference this service.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDelete(service.id)}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              />
             )}
           </TableBody>
         </Table>
