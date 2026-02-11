@@ -17,17 +17,17 @@ export function SiteFooter() {
           </p>
           <div className="flex items-center gap-8">
             <a
-              href="mailto:hello@ardenstudio.com"
+              href="mailto:hello@comeadow.com"
               className="text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground"
             >
-              hello@ardenstudio.com
+              hello@comeadow.com
             </a>
             <span className="text-border">|</span>
             <a
-              href="tel:+15551234567"
+              href="tel:+13852216203"
               className="text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground"
             >
-              (555) 123-4567
+              (385) 221-6203
             </a>
           </div>
           <p className="mt-4 text-xs text-muted-foreground/60">
