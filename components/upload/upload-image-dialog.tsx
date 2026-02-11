@@ -31,7 +31,7 @@ export const UploadImageDialog: React.FunctionComponent<
   };
 
   const onUpload = async (file: File): Promise<void> => {
-    const newBlob = await upload(file.name, file, {
+    const newBlob = await upload(`images/${file.name}`, file, {
       access: 'public',
       handleUploadUrl: '/api/upload',
     });
