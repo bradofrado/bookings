@@ -41,9 +41,11 @@ import {
   deleteLocation,
 } from '@/lib/actions/ops.actions';
 import type { BookingLocation } from '@/lib/types/booking.types';
+import { UploadImageDialog } from '../upload/upload-image-dialog';
 
 interface LocationsManagerProps {
   initialLocations: BookingLocation[];
+  uploadedImages: string[];
 }
 
 const emptyForm = {
@@ -55,7 +57,10 @@ const emptyForm = {
   displayOrder: '0',
 };
 
-export function LocationsManager({ initialLocations }: LocationsManagerProps) {
+export function LocationsManager({
+  initialLocations,
+  uploadedImages,
+}: LocationsManagerProps) {
   const [locations, setLocations] = useState(initialLocations);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -161,18 +166,14 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
               </DialogTitle>
             </DialogHeader>
             <div className="flex flex-col gap-4 py-4">
-              {error && (
-                <p className="text-sm text-destructive">{error}</p>
-              )}
+              {error && <p className="text-sm text-destructive">{error}</p>}
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="loc-value">Slug / Value</Label>
                 <Input
                   id="loc-value"
                   placeholder="e.g. tibble-fork"
                   value={form.value}
-                  onChange={(e) =>
-                    setForm({ ...form, value: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, value: e.target.value })}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -181,9 +182,7 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
                   id="loc-name"
                   placeholder="e.g. Tibble Fork Reservoir"
                   value={form.name}
-                  onChange={(e) =>
-                    setForm({ ...form, name: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -196,6 +195,14 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
                     setForm({ ...form, imageUrl: e.target.value })
                   }
                 />
+                <UploadImageDialog
+                  uploadedImages={uploadedImages}
+                  selectImage={(imageUrl) =>
+                    setForm({ ...form, imageUrl: imageUrl })
+                  }
+                >
+                  Upload Image
+                </UploadImageDialog>
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="loc-address">Address</Label>
@@ -245,7 +252,11 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
                 disabled={loading}
                 className="bg-foreground text-background hover:bg-foreground/90"
               >
-                {loading ? 'Saving...' : editingId !== null ? 'Update' : 'Create'}
+                {loading
+                  ? 'Saving...'
+                  : editingId !== null
+                  ? 'Update'
+                  : 'Create'}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -256,18 +267,33 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-xs uppercase tracking-wider">Order</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Name</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Slug</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Address</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Status</TableHead>
-              <TableHead className="text-right text-xs uppercase tracking-wider">Actions</TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Order
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Name
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Slug
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Address
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
+                Status
+              </TableHead>
+              <TableHead className="text-right text-xs uppercase tracking-wider">
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {locations.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
+                <TableCell
+                  colSpan={6}
+                  className="py-8 text-center text-sm text-muted-foreground"
+                >
                   No locations yet. Add one to get started.
                 </TableCell>
               </TableRow>
@@ -277,9 +303,7 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
                   <TableCell className="font-mono text-sm">
                     {location.displayOrder}
                   </TableCell>
-                  <TableCell className="font-medium">
-                    {location.name}
-                  </TableCell>
+                  <TableCell className="font-medium">{location.name}</TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">
                     {location.value}
                   </TableCell>
@@ -322,11 +346,13 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete location?</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              Delete location?
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              This will permanently delete &quot;{location.name}&quot;.
-                              This action cannot be undone and may fail if existing
-                              bookings reference this location.
+                              This will permanently delete &quot;{location.name}
+                              &quot;. This action cannot be undone and may fail
+                              if existing bookings reference this location.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>

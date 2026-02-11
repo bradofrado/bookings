@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { getCurrentUser } from '@/lib/actions/auth.actions';
 import { redirect } from 'next/navigation';
+import { listImages } from '@/lib/blob/upload';
 
 export const metadata = {
   title: 'Operations | Meadow & Co',
@@ -30,11 +31,13 @@ export default async function OpsPage() {
     locationsResult,
     availabilityResult,
     exceptionsResult,
+    uploadedImages,
   ] = await Promise.all([
     getAllServices(),
     getAllLocations(),
     getAllAvailability(),
     getAllExceptions(),
+    listImages(),
   ]);
 
   return (
@@ -100,6 +103,7 @@ export default async function OpsPage() {
               initialLocations={
                 locationsResult.success ? locationsResult.data : []
               }
+              uploadedImages={uploadedImages.blobs.map((blob) => blob.url)}
             />
           </TabsContent>
 
