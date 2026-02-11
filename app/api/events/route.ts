@@ -1,24 +1,46 @@
 import { resend } from '@/lib/email/send-email';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { EmailReceivedEvent } from 'resend';
+
+const resendWebhookSecret = process.env.RESEND_WEBHOOK_SECRET;
+if (!resendWebhookSecret) {
+  throw new Error('RESEND_WEBHOOK_SECRET is not set');
+}
 
 export const POST = async (request: NextRequest) => {
-  const event = (await request.json()) as EmailReceivedEvent;
+  try {
+    const payload = await request.text();
 
-  if (event.type === 'email.received') {
-    const { data, error } = await resend.emails.receiving.forward({
-      emailId: event.data.email_id,
-      to: 'kyliesowjones@gmail.com',
-      from: event.data.to[0],
+    // Throws an error if the webhook is invalid
+    // Otherwise, returns the parsed payload object
+    const event = resend.webhooks.verify({
+      payload,
+      headers: {
+        id: request.headers.get('svix-id') ?? '',
+        timestamp: request.headers.get('svix-timestamp') ?? '',
+        signature: request.headers.get('svix-signature') ?? '',
+      },
+      webhookSecret: resendWebhookSecret,
     });
 
-    if (error) {
-      return new NextResponse(`Error: ${error.message}`, { status: 500 });
+    if (event.type === 'email.received') {
+      const { data, error } = await resend.emails.receiving.forward({
+        emailId: event.data.email_id,
+        to: 'kyliesowjones@gmail.com',
+        from: event.data.to[0],
+      });
+
+      if (error) {
+        return new NextResponse(`Error: ${error.message}`, { status: 500 });
+      }
+
+      return NextResponse.json(data);
     }
 
-    return NextResponse.json(data);
-  }
+    return NextResponse.json({});
 
-  return NextResponse.json({});
+    // Handle the result after validating it
+  } catch {
+    return new NextResponse('Invalid webhook', { status: 400 });
+  }
 };
