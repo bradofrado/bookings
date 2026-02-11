@@ -46,6 +46,12 @@ export async function SiteHeader() {
           >
             Book Now
           </Link>
+          <Link
+            href="/ops"
+            className="text-sm tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Ops
+          </Link>
         </nav>
 
         {/* Auth Section */}
