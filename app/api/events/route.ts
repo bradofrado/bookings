@@ -28,7 +28,7 @@ export const POST = async (request: NextRequest) => {
         emailId: event.data.email_id,
         passthrough: false,
         to: 'kyliesowjones@gmail.com',
-        from: event.data.to[0],
+        from: `Meadow & Co <${event.data.to[0]}>`,
         html: `<p>from ${event.data.from}</p>`,
       });
 
