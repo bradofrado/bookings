@@ -69,11 +69,12 @@ export const bookingRequests = pgTable('booking_requests', {
   email: varchar('email', { length: 255 }).notNull(),
   phone: varchar('phone', { length: 50 }).notNull(),
   serviceId: integer('service_id').notNull().references(() => bookingServices.id, { onDelete: 'restrict' }),
-  locationId: integer('location_id').notNull().references(() => bookingLocations.id, { onDelete: 'restrict' }),
+  locationId: integer('location_id').references(() => bookingLocations.id, { onDelete: 'restrict' }),
   requestedDate: date('requested_date').notNull(),
   requestedTime: time('requested_time').notNull(),
   status: varchar('status', { length: 50 }).notNull().default('pending'), // 'pending', 'confirmed', 'cancelled', 'completed'
   notes: text('notes'),
+  customLocation: boolean('custom_location').notNull().default(false),
   confirmedAt: timestamp('confirmed_at'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),

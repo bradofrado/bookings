@@ -104,6 +104,7 @@ export async function createBookingRequest(formData: {
   date: Date;
   time: string;
   notes?: string;
+  customLocation?: boolean;
 }) {
   try {
     // Validate service
@@ -115,13 +116,16 @@ export async function createBookingRequest(formData: {
       return { success: false, error: 'Invalid service selected' };
     }
 
-    // Validate location
-    const location = await db.query.bookingLocations.findFirst({
-      where: eq(bookingLocations.value, formData.location),
-    });
+    // Validate location (only if not custom location)
+    let location = null;
+    if (!formData.customLocation) {
+      location = await db.query.bookingLocations.findFirst({
+        where: eq(bookingLocations.value, formData.location),
+      });
 
-    if (!location) {
-      return { success: false, error: 'Invalid location selected' };
+      if (!location) {
+        return { success: false, error: 'Invalid location selected' };
+      }
     }
 
     // Parse time
@@ -138,10 +142,11 @@ export async function createBookingRequest(formData: {
         email: formData.email,
         phone: formData.phone,
         serviceId: service.id,
-        locationId: location.id,
+        locationId: location?.id || null,
         requestedDate,
         requestedTime,
         notes: formData.notes || null,
+        customLocation: formData.customLocation || false,
         status: 'pending',
       })
       .returning();
@@ -191,7 +196,11 @@ export async function createBookingRequest(formData: {
                   } minutes
                 </div>
                 <div class="detail-row">
-                  <span class="label">Location:</span> ${location.name}
+                  <span class="label">Location:</span> ${
+                    formData.customLocation
+                      ? 'Custom Location (see notes)'
+                      : location?.name || 'N/A'
+                  }
                 </div>
                 <div class="detail-row">
                   <span class="label">Date:</span> ${format(
@@ -287,13 +296,21 @@ export async function createBookingRequest(formData: {
                   } minutes
                 </div>
                 <div class="detail-row">
-                  <span class="label">Location:</span> ${location.name}
-                </div>
-                <div class="detail-row">
-                  <span class="label">Address:</span> ${
-                    location.address || 'N/A'
+                  <span class="label">Location:</span> ${
+                    formData.customLocation
+                      ? 'Custom Location (see notes)'
+                      : location?.name || 'N/A'
                   }
                 </div>
+                ${
+                  !formData.customLocation && location?.address
+                    ? `
+                <div class="detail-row">
+                  <span class="label">Address:</span> ${location.address}
+                </div>
+                `
+                    : ''
+                }
                 <div class="detail-row">
                   <span class="label">Date:</span> ${format(
                     formData.date,

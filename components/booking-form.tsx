@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { format } from 'date-fns';
 import { Check, Clock, Users, Camera } from 'lucide-react';
 import Image from 'next/image';
@@ -9,6 +8,8 @@ import { cn, formatPrice } from '@/lib/utils';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   getActiveServices,
   getActiveLocations,
@@ -19,27 +20,29 @@ import type {
   BookingService,
   BookingLocation,
 } from '@/lib/types/booking.types';
+import { useState, useEffect, FormEvent } from 'react';
 
 export function BookingForm() {
-  const [name, setName] = React.useState('');
-  const [phone, setPhone] = React.useState('');
-  const [email, setEmail] = React.useState('');
-  const [service, setService] = React.useState('');
-  const [date, setDate] = React.useState<Date>();
-  const [time, setTime] = React.useState('');
-  const [location, setLocation] = React.useState('');
-  const [notes, setNotes] = React.useState('');
-  const [submitted, setSubmitted] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [services, setServices] = React.useState<BookingService[]>([]);
-  const [locations, setLocations] = React.useState<BookingLocation[]>([]);
-  const [timeSlots, setTimeSlots] = React.useState<string[]>([]);
-  const [loadingSlots, setLoadingSlots] = React.useState(false);
-  const [slotsMessage, setSlotsMessage] = React.useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [service, setService] = useState('');
+  const [date, setDate] = useState<Date>();
+  const [time, setTime] = useState('');
+  const [location, setLocation] = useState('');
+  const [notes, setNotes] = useState('');
+  const [customLocation, setCustomLocation] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [services, setServices] = useState<BookingService[]>([]);
+  const [locations, setLocations] = useState<BookingLocation[]>([]);
+  const [timeSlots, setTimeSlots] = useState<string[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [slotsMessage, setSlotsMessage] = useState<string | null>(null);
 
   // Load services and locations on mount
-  React.useEffect(() => {
+  useEffect(() => {
     async function loadData() {
       setLoading(true);
       try {
@@ -70,7 +73,7 @@ export function BookingForm() {
   }, []);
 
   // Load available time slots when date changes
-  React.useEffect(() => {
+  useEffect(() => {
     async function loadTimeSlots() {
       if (!date) {
         setTimeSlots([]);
@@ -103,13 +106,19 @@ export function BookingForm() {
     loadTimeSlots();
   }, [date]);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
     if (!date) {
       setError('Please select a date');
+      setLoading(false);
+      return;
+    }
+
+    if (!customLocation && !location) {
+      setError('Please select a location or check "Custom Location"');
       setLoading(false);
       return;
     }
@@ -124,6 +133,7 @@ export function BookingForm() {
         date,
         time,
         notes,
+        customLocation,
       });
 
       if (result.success) {
@@ -166,6 +176,7 @@ export function BookingForm() {
             setTime('');
             setLocation('');
             setNotes('');
+            setCustomLocation(false);
             setError(null);
           }}
           className="mt-8 text-xs font-medium uppercase tracking-widest text-brand-teal underline underline-offset-4 transition-colors hover:text-brand-charcoal"
@@ -394,6 +405,11 @@ export function BookingForm() {
       <div className="flex flex-col gap-6">
         <h3 className="font-serif text-xl text-foreground">
           Preferred Location
+          {!customLocation && (
+            <span className="ml-2 text-xs font-normal text-muted-foreground">
+              (Required)
+            </span>
+          )}
         </h3>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {locations.map((loc) => {
@@ -403,9 +419,12 @@ export function BookingForm() {
                 key={loc.value}
                 type="button"
                 onClick={() => setLocation(loc.value)}
+                disabled={customLocation}
                 className={cn(
                   'group relative aspect-[4/3] overflow-hidden border transition-all',
-                  isSelected
+                  customLocation
+                    ? 'opacity-50 cursor-not-allowed'
+                    : isSelected
                     ? 'border-brand-teal ring-2 ring-brand-teal shadow-lg'
                     : 'border-brand-taupe/40 hover:border-brand-teal/50'
                 )}
@@ -443,6 +462,48 @@ export function BookingForm() {
               </button>
             );
           })}
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="customLocation"
+            checked={customLocation}
+            onCheckedChange={(checked) => {
+              setCustomLocation(checked === true);
+              if (checked) {
+                setLocation('');
+              }
+            }}
+          />
+          <Label
+            htmlFor="customLocation"
+            className="text-sm font-normal text-foreground cursor-pointer"
+          >
+            Other Location (Include location details in notes)
+          </Label>
+        </div>
+      </div>
+
+      {/* Notes Section */}
+      <div className="flex flex-col gap-6">
+        <h3 className="font-serif text-xl text-foreground">
+          Additional Information
+        </h3>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label
+              htmlFor="notes"
+              className="text-xs uppercase tracking-widest text-muted-foreground"
+            >
+              Notes
+            </Label>
+            <Textarea
+              id="notes"
+              placeholder="Any special requests or additional information..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="min-h-[120px] rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-brand-teal"
+            />
+          </div>
         </div>
       </div>
 
