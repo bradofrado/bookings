@@ -16,6 +16,7 @@ import {
   createBookingRequest,
   getAvailableTimeSlotsForBooking,
 } from '@/lib/actions/booking.actions';
+import { createClient } from '@/lib/supabase/client';
 import type {
   BookingService,
   BookingLocation,
@@ -40,6 +41,28 @@ export function BookingForm() {
   const [timeSlots, setTimeSlots] = useState<string[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [slotsMessage, setSlotsMessage] = useState<string | null>(null);
+
+  // Pre-fill email for authenticated users
+  useEffect(() => {
+    async function loadUserEmail() {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (user?.email) {
+        setEmail(user.email);
+      }
+      if (user?.phone) {
+        setPhone(user.phone);
+      }
+      if (user?.user_metadata.full_name) {
+        setName(user.user_metadata.full_name);
+      }
+    }
+
+    loadUserEmail();
+  }, []);
 
   // Load services and locations on mount
   useEffect(() => {
