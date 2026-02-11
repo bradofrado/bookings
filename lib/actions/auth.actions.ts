@@ -72,7 +72,7 @@ export async function signInWithGoogle(redirectTo: string = '/') {
     provider: 'google',
     options: {
       redirectTo: `${
-        process.env.VERCEL_URL || 'http://localhost:3000'
+        process.env.VERCEL_PROJECT_PRODUCTION_URL || 'http://localhost:3000'
       }/auth/callback?next=${redirectTo}`,
     },
   });
