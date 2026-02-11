@@ -1,0 +1,125 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ServicesManager } from '@/components/ops/services-manager';
+import { LocationsManager } from '@/components/ops/locations-manager';
+import { AvailabilityManager } from '@/components/ops/availability-manager';
+import { ExceptionsManager } from '@/components/ops/exceptions-manager';
+import {
+  getAllServices,
+  getAllLocations,
+  getAllAvailability,
+  getAllExceptions,
+} from '@/lib/actions/ops.actions';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { getCurrentUser } from '@/lib/actions/auth.actions';
+import { redirect } from 'next/navigation';
+
+export const metadata = {
+  title: 'Operations | Meadow & Co',
+  description: 'Manage booking services, locations, and availability.',
+};
+
+export default async function OpsPage() {
+  const user = await getCurrentUser();
+  if (user?.user_metadata.role !== 'admin') {
+    redirect('/');
+  }
+
+  const [
+    servicesResult,
+    locationsResult,
+    availabilityResult,
+    exceptionsResult,
+  ] = await Promise.all([
+    getAllServices(),
+    getAllLocations(),
+    getAllAvailability(),
+    getAllExceptions(),
+  ]);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-4">
+          <Link
+            href="/"
+            className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" />
+            Back to site
+          </Link>
+          <div className="h-4 w-px bg-border" />
+          <div>
+            <h1 className="font-serif text-xl text-foreground">Operations</h1>
+            <p className="text-xs text-muted-foreground">
+              Manage services, locations, and scheduling
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-6 py-8">
+        <Tabs defaultValue="services" className="w-full">
+          <TabsList className="mb-8 w-full justify-start gap-1 bg-secondary/50 p-1">
+            <TabsTrigger
+              value="services"
+              className="text-xs font-medium uppercase tracking-wider"
+            >
+              Services
+            </TabsTrigger>
+            <TabsTrigger
+              value="locations"
+              className="text-xs font-medium uppercase tracking-wider"
+            >
+              Locations
+            </TabsTrigger>
+            <TabsTrigger
+              value="availability"
+              className="text-xs font-medium uppercase tracking-wider"
+            >
+              Availability
+            </TabsTrigger>
+            <TabsTrigger
+              value="exceptions"
+              className="text-xs font-medium uppercase tracking-wider"
+            >
+              Blackout Exceptions
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="services">
+            <ServicesManager
+              initialServices={
+                servicesResult.success ? servicesResult.data : []
+              }
+            />
+          </TabsContent>
+
+          <TabsContent value="locations">
+            <LocationsManager
+              initialLocations={
+                locationsResult.success ? locationsResult.data : []
+              }
+            />
+          </TabsContent>
+
+          <TabsContent value="availability">
+            <AvailabilityManager
+              initialAvailability={
+                availabilityResult.success ? availabilityResult.data : []
+              }
+            />
+          </TabsContent>
+
+          <TabsContent value="exceptions">
+            <ExceptionsManager
+              initialExceptions={
+                exceptionsResult.success ? exceptionsResult.data : []
+              }
+            />
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+}

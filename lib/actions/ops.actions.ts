@@ -1,0 +1,312 @@
+'use server';
+
+import { db } from '../db';
+import {
+  bookingServices,
+  bookingLocations,
+  bookingAvailability,
+  bookingAvailabilityExceptions,
+} from '../db/schema';
+import { eq, asc } from 'drizzle-orm';
+import { revalidatePath } from 'next/cache';
+
+// ─── Services ────────────────────────────────────────────────────────────────
+
+export async function getAllServices() {
+  try {
+    const services = await db
+      .select()
+      .from(bookingServices)
+      .orderBy(asc(bookingServices.displayOrder));
+    return { success: true as const, data: services };
+  } catch (error) {
+    console.error('Failed to fetch services:', error);
+    return { success: false as const, error: 'Failed to load services' };
+  }
+}
+
+export async function createService(data: {
+  value: string;
+  label: string;
+  description: string | null;
+  price: number;
+  duration: number;
+  isActive: boolean;
+  displayOrder: number;
+}) {
+  try {
+    const [service] = await db.insert(bookingServices).values(data).returning();
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const, data: service };
+  } catch (error) {
+    console.error('Failed to create service:', error);
+    return { success: false as const, error: 'Failed to create service' };
+  }
+}
+
+export async function updateService(
+  id: number,
+  data: {
+    value?: string;
+    label?: string;
+    description?: string | null;
+    price?: number;
+    duration?: number;
+    isActive?: boolean;
+    displayOrder?: number;
+  }
+) {
+  try {
+    const [service] = await db
+      .update(bookingServices)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(bookingServices.id, id))
+      .returning();
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const, data: service };
+  } catch (error) {
+    console.error('Failed to update service:', error);
+    return { success: false as const, error: 'Failed to update service' };
+  }
+}
+
+export async function deleteService(id: number) {
+  try {
+    await db.delete(bookingServices).where(eq(bookingServices.id, id));
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const };
+  } catch (error) {
+    console.error('Failed to delete service:', error);
+    return {
+      success: false as const,
+      error: 'Failed to delete service. It may be referenced by existing bookings.',
+    };
+  }
+}
+
+// ─── Locations ───────────────────────────────────────────────────────────────
+
+export async function getAllLocations() {
+  try {
+    const locations = await db
+      .select()
+      .from(bookingLocations)
+      .orderBy(asc(bookingLocations.displayOrder));
+    return { success: true as const, data: locations };
+  } catch (error) {
+    console.error('Failed to fetch locations:', error);
+    return { success: false as const, error: 'Failed to load locations' };
+  }
+}
+
+export async function createLocation(data: {
+  value: string;
+  name: string;
+  imageUrl: string | null;
+  address: string | null;
+  isActive: boolean;
+  displayOrder: number;
+}) {
+  try {
+    const [location] = await db.insert(bookingLocations).values(data).returning();
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const, data: location };
+  } catch (error) {
+    console.error('Failed to create location:', error);
+    return { success: false as const, error: 'Failed to create location' };
+  }
+}
+
+export async function updateLocation(
+  id: number,
+  data: {
+    value?: string;
+    name?: string;
+    imageUrl?: string | null;
+    address?: string | null;
+    isActive?: boolean;
+    displayOrder?: number;
+  }
+) {
+  try {
+    const [location] = await db
+      .update(bookingLocations)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(bookingLocations.id, id))
+      .returning();
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const, data: location };
+  } catch (error) {
+    console.error('Failed to update location:', error);
+    return { success: false as const, error: 'Failed to update location' };
+  }
+}
+
+export async function deleteLocation(id: number) {
+  try {
+    await db.delete(bookingLocations).where(eq(bookingLocations.id, id));
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const };
+  } catch (error) {
+    console.error('Failed to delete location:', error);
+    return {
+      success: false as const,
+      error: 'Failed to delete location. It may be referenced by existing bookings.',
+    };
+  }
+}
+
+// ─── Availability ────────────────────────────────────────────────────────────
+
+export async function getAllAvailability() {
+  try {
+    const availability = await db
+      .select()
+      .from(bookingAvailability)
+      .orderBy(asc(bookingAvailability.dayOfWeek), asc(bookingAvailability.startTime));
+    return { success: true as const, data: availability };
+  } catch (error) {
+    console.error('Failed to fetch availability:', error);
+    return { success: false as const, error: 'Failed to load availability' };
+  }
+}
+
+export async function createAvailability(data: {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  effectiveFrom: string | null;
+  effectiveUntil: string | null;
+  isActive: boolean;
+}) {
+  try {
+    const [slot] = await db.insert(bookingAvailability).values(data).returning();
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const, data: slot };
+  } catch (error) {
+    console.error('Failed to create availability:', error);
+    return { success: false as const, error: 'Failed to create availability slot' };
+  }
+}
+
+export async function updateAvailability(
+  id: number,
+  data: {
+    dayOfWeek?: number;
+    startTime?: string;
+    endTime?: string;
+    effectiveFrom?: string | null;
+    effectiveUntil?: string | null;
+    isActive?: boolean;
+  }
+) {
+  try {
+    const [slot] = await db
+      .update(bookingAvailability)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(bookingAvailability.id, id))
+      .returning();
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const, data: slot };
+  } catch (error) {
+    console.error('Failed to update availability:', error);
+    return { success: false as const, error: 'Failed to update availability slot' };
+  }
+}
+
+export async function deleteAvailability(id: number) {
+  try {
+    await db.delete(bookingAvailability).where(eq(bookingAvailability.id, id));
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const };
+  } catch (error) {
+    console.error('Failed to delete availability:', error);
+    return { success: false as const, error: 'Failed to delete availability slot' };
+  }
+}
+
+// ─── Availability Exceptions (Blackouts) ─────────────────────────────────────
+
+export async function getAllExceptions() {
+  try {
+    const exceptions = await db
+      .select()
+      .from(bookingAvailabilityExceptions)
+      .orderBy(asc(bookingAvailabilityExceptions.date));
+    return { success: true as const, data: exceptions };
+  } catch (error) {
+    console.error('Failed to fetch exceptions:', error);
+    return { success: false as const, error: 'Failed to load exceptions' };
+  }
+}
+
+export async function createException(data: {
+  date: string;
+  type: string;
+  allDay: boolean;
+  startTime: string | null;
+  endTime: string | null;
+  reason: string | null;
+}) {
+  try {
+    const [exception] = await db
+      .insert(bookingAvailabilityExceptions)
+      .values(data)
+      .returning();
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const, data: exception };
+  } catch (error) {
+    console.error('Failed to create exception:', error);
+    return { success: false as const, error: 'Failed to create exception' };
+  }
+}
+
+export async function updateException(
+  id: number,
+  data: {
+    date?: string;
+    type?: string;
+    allDay?: boolean;
+    startTime?: string | null;
+    endTime?: string | null;
+    reason?: string | null;
+  }
+) {
+  try {
+    const [exception] = await db
+      .update(bookingAvailabilityExceptions)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(bookingAvailabilityExceptions.id, id))
+      .returning();
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const, data: exception };
+  } catch (error) {
+    console.error('Failed to update exception:', error);
+    return { success: false as const, error: 'Failed to update exception' };
+  }
+}
+
+export async function deleteException(id: number) {
+  try {
+    await db
+      .delete(bookingAvailabilityExceptions)
+      .where(eq(bookingAvailabilityExceptions.id, id));
+    revalidatePath('/ops');
+    revalidatePath('/');
+    return { success: true as const };
+  } catch (error) {
+    console.error('Failed to delete exception:', error);
+    return { success: false as const, error: 'Failed to delete exception' };
+  }
+}

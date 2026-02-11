@@ -46,6 +46,14 @@ export async function SiteHeader() {
           >
             Book Now
           </Link>
+          {user?.user_metadata.role === 'admin' ? (
+            <Link
+              href="/ops"
+              className="text-sm tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Ops
+            </Link>
+          ) : null}
         </nav>
 
         {/* Auth Section */}
