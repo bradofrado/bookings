@@ -6,8 +6,9 @@ import {
   bookingLocations,
   bookingAvailability,
   bookingAvailabilityExceptions,
+  bookingRequests,
 } from '../db/schema';
-import { eq, asc } from 'drizzle-orm';
+import { eq, asc, desc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 // ─── Services ────────────────────────────────────────────────────────────────
@@ -308,5 +309,55 @@ export async function deleteException(id: number) {
   } catch (error) {
     console.error('Failed to delete exception:', error);
     return { success: false as const, error: 'Failed to delete exception' };
+  }
+}
+
+// ─── Bookings ────────────────────────────────────────────────────────────────
+
+export async function getAllBookings() {
+  try {
+    const bookings = await db.query.bookingRequests.findMany({
+      with: {
+        service: true,
+        location: true,
+      },
+      orderBy: desc(bookingRequests.createdAt),
+    });
+    return { success: true as const, data: bookings };
+  } catch (error) {
+    console.error('Failed to fetch bookings:', error);
+    return { success: false as const, error: 'Failed to load bookings' };
+  }
+}
+
+export async function updateBookingStatus(
+  id: number,
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
+) {
+  try {
+    const updateData: {
+      status: string;
+      updatedAt: Date;
+      confirmedAt?: Date;
+    } = {
+      status,
+      updatedAt: new Date(),
+    };
+
+    if (status === 'confirmed') {
+      updateData.confirmedAt = new Date();
+    }
+
+    const [booking] = await db
+      .update(bookingRequests)
+      .set(updateData)
+      .where(eq(bookingRequests.id, id))
+      .returning();
+
+    revalidatePath('/ops');
+    return { success: true as const, data: booking };
+  } catch (error) {
+    console.error('Failed to update booking status:', error);
+    return { success: false as const, error: 'Failed to update booking status' };
   }
 }

@@ -3,11 +3,13 @@ import { ServicesManager } from '@/components/ops/services-manager';
 import { LocationsManager } from '@/components/ops/locations-manager';
 import { AvailabilityManager } from '@/components/ops/availability-manager';
 import { ExceptionsManager } from '@/components/ops/exceptions-manager';
+import { BookingsManager } from '@/components/ops/bookings-manager';
 import {
   getAllServices,
   getAllLocations,
   getAllAvailability,
   getAllExceptions,
+  getAllBookings,
 } from '@/lib/actions/ops.actions';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -31,12 +33,14 @@ export default async function OpsPage() {
     locationsResult,
     availabilityResult,
     exceptionsResult,
+    bookingsResult,
     uploadedImages,
   ] = await Promise.all([
     getAllServices(),
     getAllLocations(),
     getAllAvailability(),
     getAllExceptions(),
+    getAllBookings(),
     listImages(),
   ]);
 
@@ -62,8 +66,14 @@ export default async function OpsPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-8">
-        <Tabs defaultValue="services" className="w-full">
+        <Tabs defaultValue="bookings" className="w-full">
           <TabsList className="mb-8 w-full justify-start gap-1 bg-secondary/50 p-1">
+            <TabsTrigger
+              value="bookings"
+              className="text-xs font-medium uppercase tracking-wider"
+            >
+              Bookings
+            </TabsTrigger>
             <TabsTrigger
               value="services"
               className="text-xs font-medium uppercase tracking-wider"
@@ -89,6 +99,14 @@ export default async function OpsPage() {
               Blackout Exceptions
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="bookings">
+            <BookingsManager
+              initialBookings={
+                bookingsResult.success ? bookingsResult.data : []
+              }
+            />
+          </TabsContent>
 
           <TabsContent value="services">
             <ServicesManager
