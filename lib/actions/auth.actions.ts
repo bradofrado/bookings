@@ -1,17 +1,17 @@
-'use server'
+'use server';
 
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
 
 // Sign up with email/password
 export async function signup(formData: FormData) {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
-  const firstName = formData.get('firstName') as string
-  const lastName = formData.get('lastName') as string
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
+  const firstName = formData.get('firstName') as string;
+  const lastName = formData.get('lastName') as string;
+  const email = formData.get('email') as string;
+  const password = formData.get('password') as string;
 
   const { error } = await supabase.auth.signUp({
     email,
@@ -23,76 +23,81 @@ export async function signup(formData: FormData) {
         full_name: `${firstName} ${lastName}`,
       },
     },
-  })
+  });
 
   if (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: error.message };
   }
 
   // Revalidate and redirect to home
-  revalidatePath('/', 'layout')
-  redirect('/')
+  revalidatePath('/', 'layout');
+  redirect('/');
 }
 
 // Sign in with email/password
 export async function signin(formData: FormData) {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
+  const email = formData.get('email') as string;
+  const password = formData.get('password') as string;
 
   const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
-  })
+  });
 
   if (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: error.message };
   }
 
-  revalidatePath('/', 'layout')
-  redirect('/')
+  revalidatePath('/', 'layout');
+  redirect('/');
 }
 
 // Sign out
 export async function signout() {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
-  await supabase.auth.signOut()
+  await supabase.auth.signOut();
 
-  revalidatePath('/', 'layout')
-  redirect('/')
+  revalidatePath('/', 'layout');
+  redirect('/');
 }
 
 // Sign in with Google OAuth
 export async function signInWithGoogle(redirectTo: string = '/') {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/callback?next=${redirectTo}`,
+      redirectTo: `${
+        process.env.VERCEL_URL || 'http://localhost:3000'
+      }/auth/callback?next=${redirectTo}`,
     },
-  })
+  });
 
   if (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: error.message };
   }
 
   if (data.url) {
-    redirect(data.url) // Redirect to Google OAuth page
+    redirect(data.url); // Redirect to Google OAuth page
   }
 }
 
 // Get current user (for server components)
 export async function getCurrentUser() {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
-  const { data: { user }, error } = await supabase.auth.getUser()
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
   if (error || !user) {
-    return null
+    return null;
   }
 
-  return user
+  return user;
 }
