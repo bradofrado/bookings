@@ -1,28 +1,28 @@
-import { Clock, Users, Heart } from "lucide-react"
+import { Clock, Users, Heart } from 'lucide-react';
 
 const services = [
   {
     icon: Heart,
-    title: "Couples Sessions",
+    title: 'Couples Sessions',
     description:
-      "Intimate portraits for two. Perfect for engagements, anniversaries, or just because.",
-    options: ["30 min session", "45 min session"],
+      'Intimate portraits for two. Perfect for engagements, anniversaries, or just because.',
+    options: ['40 min session'],
   },
   {
     icon: Users,
-    title: "Small Family",
+    title: 'Small Family',
     description:
-      "For families of up to 5 members. Relaxed sessions that capture your family's personality.",
-    options: ["30 min session", "45 min session"],
+      "For families of up to 3 members. Relaxed sessions that capture your family's personality.",
+    options: ['40 min session'],
   },
   {
     icon: Clock,
-    title: "Big Family / Groups",
+    title: 'Big Family / Groups',
     description:
-      "Extended family reunions, large groups, and milestone celebrations with everyone together.",
-    options: ["60 min session"],
+      'Extended family reunions, large groups, and milestone celebrations with everyone together.',
+    options: ['60 min session', '75 min session'],
   },
-]
+];
 
 export function ServicesSection() {
   return (
@@ -62,5 +62,5 @@ export function ServicesSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

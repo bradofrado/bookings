@@ -48,13 +48,13 @@ export function BookingForm() {
           getActiveLocations(),
         ]);
 
-        if (servicesResult.success && servicesResult.data) {
+        if (servicesResult.success) {
           setServices(servicesResult.data);
         } else {
           setError(servicesResult.error || 'Failed to load services');
         }
 
-        if (locationsResult.success && locationsResult.data) {
+        if (locationsResult.success) {
           setLocations(locationsResult.data);
         } else {
           setError(locationsResult.error || 'Failed to load locations');

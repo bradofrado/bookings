@@ -2,6 +2,9 @@ import Image from 'next/image';
 import Gallery1 from '@/assets/images/arkell.jpeg';
 import Gallery2 from '@/assets/images/truscott-3.jpeg';
 import Gallery3 from '@/assets/images/ellis-6.jpeg';
+import Gallery5 from '@/assets/images/laney.jpeg';
+import Gallery6 from '@/assets/images/larrabee.jpeg';
+import Gallery4 from '@/assets/images/claire.jpg';
 
 const images = [
   {
@@ -19,6 +22,21 @@ const images = [
     alt: 'Engagment portrait by a lake',
     span: '',
   },
+  {
+    src: Gallery4,
+    alt: 'Family portrait in a natural park setting',
+    span: '',
+  },
+  {
+    src: Gallery5,
+    alt: 'Family portrait in a natural park setting',
+    span: 'md:col-span-2 md:row-span-2',
+  },
+  {
+    src: Gallery6,
+    alt: 'Family portrait in a natural park setting',
+    span: '',
+  },
 ];
 
 export function GallerySection() {
@@ -34,7 +52,7 @@ export function GallerySection() {
         <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
           {images.map((image) => (
             <div
-              key={image.src}
+              key={image.src.src}
               className={`group relative aspect-[4/3] overflow-hidden ${image.span}`}
             >
               <Image

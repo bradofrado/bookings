@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import MainPhoto from '@/assets/images/hero.jpg';
+import LogoWhite from '@/assets/svgs/logo-white.svg';
 
 export function HeroSection() {
   return (
@@ -14,11 +15,12 @@ export function HeroSection() {
       />
       <div className="absolute inset-0 bg-brand-charcoal/50" />
       <div className="relative z-10 mx-auto max-w-3xl px-6 text-center">
+        <LogoWhite className="size-24 mx-auto mb-4" />
         <p className="mb-4 text-xs font-medium uppercase tracking-[0.3em] text-background/80">
-          Portrait Photography
+          Lifestyle Photography
         </p>
         <h1 className="font-serif text-5xl leading-tight text-background md:text-7xl md:leading-tight text-balance">
-          Moments Worth Remembering
+          Moments Framed Forever
         </h1>
         <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-background/80">
           Professional portrait sessions for couples and families. Capturing
