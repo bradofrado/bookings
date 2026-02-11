@@ -11,6 +11,8 @@ import {
 } from '@/lib/actions/ops.actions';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { getCurrentUser } from '@/lib/actions/auth.actions';
+import { redirect } from 'next/navigation';
 
 export const metadata = {
   title: 'Operations | Meadow & Co',
@@ -18,13 +20,22 @@ export const metadata = {
 };
 
 export default async function OpsPage() {
-  const [servicesResult, locationsResult, availabilityResult, exceptionsResult] =
-    await Promise.all([
-      getAllServices(),
-      getAllLocations(),
-      getAllAvailability(),
-      getAllExceptions(),
-    ]);
+  const user = await getCurrentUser();
+  if (user?.user_metadata.role !== 'admin') {
+    redirect('/');
+  }
+
+  const [
+    servicesResult,
+    locationsResult,
+    availabilityResult,
+    exceptionsResult,
+  ] = await Promise.all([
+    getAllServices(),
+    getAllLocations(),
+    getAllAvailability(),
+    getAllExceptions(),
+  ]);
 
   return (
     <div className="min-h-screen bg-background">
