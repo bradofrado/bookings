@@ -1,18 +1,12 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import LogoSmall from '@/assets/svgs/logo-small.svg';
 
 export function SiteHeader() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-brand-ivory/95 backdrop-blur-md border-b border-brand-taupe/30">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2">
-          <Image
-            className="size-12"
-            src="/logo-small.svg"
-            alt="Meadow & Co"
-            width={100}
-            height={100}
-          />
+          <LogoSmall className="size-12" />
           <span className="font-serif text-xl tracking-tight text-foreground">
             Meadow & Co
           </span>
