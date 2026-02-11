@@ -1,6 +1,7 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { upload } from '@vercel/blob/client';
 import {
   Dialog,
   DialogContent,
@@ -30,12 +31,11 @@ export const UploadImageDialog: React.FunctionComponent<
   };
 
   const onUpload = async (file: File): Promise<void> => {
-    const response = await fetch(`/api/upload?filename=${file.name}`, {
-      method: 'POST',
-      body: file,
+    const newBlob = await upload(file.name, file, {
+      access: 'public',
+      handleUploadUrl: '/api/upload',
     });
 
-    const newBlob = (await response.json()) as PutBlobResult;
     await onSelect(newBlob.url);
     setOpen(false);
   };
