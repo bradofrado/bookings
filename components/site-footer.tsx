@@ -24,10 +24,10 @@ export function SiteFooter() {
             </a>
             <span className="text-border">|</span>
             <a
-              href="tel:+13852216203"
+              href="tel:+18016719331"
               className="text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground"
             >
-              (385) 221-6203
+              (801) 671-9331
             </a>
           </div>
           <p className="mt-4 text-xs text-muted-foreground/60">
