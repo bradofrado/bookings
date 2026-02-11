@@ -71,7 +71,9 @@ export async function signInWithGoogle(redirectTo: string = '/') {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `https://www.comeadow.com/auth/callback?next=${redirectTo}`,
+      redirectTo: `${
+        process.env.VERCEL_PROJECT_PRODUCTION_URL || 'http://localhost:3000'
+      }/auth/callback?next=${redirectTo}`,
     },
   });
 
