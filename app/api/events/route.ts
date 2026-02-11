@@ -26,8 +26,10 @@ export const POST = async (request: NextRequest) => {
     if (event.type === 'email.received') {
       const { data, error } = await resend.emails.receiving.forward({
         emailId: event.data.email_id,
+        passthrough: false,
         to: 'kyliesowjones@gmail.com',
         from: event.data.to[0],
+        html: `<p>from ${event.data.from}</p>`,
       });
 
       if (error) {
