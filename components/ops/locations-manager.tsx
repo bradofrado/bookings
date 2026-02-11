@@ -42,6 +42,7 @@ import {
 } from '@/lib/actions/ops.actions';
 import type { BookingLocation } from '@/lib/types/booking.types';
 import { UploadImageDialog } from '../upload/upload-image-dialog';
+import Image from 'next/image';
 
 interface LocationsManagerProps {
   initialLocations: BookingLocation[];
@@ -303,7 +304,20 @@ export function LocationsManager({
                   <TableCell className="font-mono text-sm">
                     {location.displayOrder}
                   </TableCell>
-                  <TableCell className="font-medium">{location.name}</TableCell>
+                  <TableCell className="font-medium">
+                    <div className="flex items-center gap-2">
+                      {location.imageUrl && (
+                        <Image
+                          className="size-10 rounded-md object-cover"
+                          src={location.imageUrl}
+                          alt={location.name}
+                          width={100}
+                          height={100}
+                        />
+                      )}
+                      {location.name}
+                    </div>
+                  </TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">
                     {location.value}
                   </TableCell>
