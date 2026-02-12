@@ -55,9 +55,14 @@ export async function SiteHeader() {
             </Link>
           ) : null}
         </nav>
-
+        <Link
+          href="#booking"
+          className="md:hidden rounded-none border border-brand-teal bg-brand-teal px-5 py-2 text-xs font-medium uppercase tracking-widest text-brand-ivory transition-all hover:bg-brand-charcoal hover:border-brand-charcoal"
+        >
+          Book a Session
+        </Link>
         {/* Auth Section */}
-        <div className="flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-4">
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
