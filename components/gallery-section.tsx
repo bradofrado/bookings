@@ -58,6 +58,7 @@ export function GallerySection() {
               <Image
                 src={image.src || '/placeholder.svg'}
                 alt={image.alt}
+                sizes={`(max-width: 768px) 100vw, ${image.span ? '66vw' : '33vw'}`}
                 fill
                 className='object-cover transition-transform duration-500 group-hover:scale-105'
               />
