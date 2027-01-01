@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import MainPhoto from '@/assets/images/hero.jpg';
 import LogoWhite from '@/assets/svgs/logo-white.svg';
+import { site } from '@/lib/site';
 
 export function HeroSection() {
   return (
@@ -27,7 +28,7 @@ export function HeroSection() {
           authentic connections in natural light.
         </p>
         <Link
-          href="#booking"
+          href={site.bookHref}
           className="mt-10 inline-block rounded-none border-2 border-brand-ivory bg-brand-teal/90 px-8 py-3 text-xs font-medium uppercase tracking-[0.2em] text-brand-ivory transition-all hover:bg-brand-ivory hover:text-brand-charcoal hover:border-brand-teal"
         >
           Book Your Session
