@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { LogOut, User } from 'lucide-react';
 import LogoSmall from '@/assets/svgs/logo-small.svg';
 import { getCurrentUser, signout } from '@/lib/actions/auth.actions';
+import { isAdmin } from '@/lib/auth/admin';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -46,7 +47,7 @@ export async function SiteHeader() {
           >
             Book Now
           </Link>
-          {user?.user_metadata.role === 'admin' ? (
+          {isAdmin(user) ? (
             <Link
               href="/ops"
               className="text-sm tracking-wide text-muted-foreground transition-colors hover:text-foreground"

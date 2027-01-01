@@ -36,6 +36,20 @@ Set these in `.env.local`, which git ignores. The app needs every one except `NE
 
 Without `NEXT_PUBLIC_SITE_URL`, the app uses `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets itself, and then `http://localhost:3000`. Supabase must allow `<site address>/auth/callback` as a redirect address.
 
+## Admins
+
+Only admins can open `/ops`. The role is `app_metadata.role` on the Supabase account, which users cannot change themselves. A role in `user_metadata` counts for nothing, because users can edit that.
+
+```sh
+pnpm user:set-admin --list                       # accounts that claim to be an admin
+pnpm user:set-admin someone@example.com          # make an account an admin
+pnpm user:set-admin someone@example.com --remove # take the role away
+```
+
+The script changes the Supabase project that `.env.local` points to. It names the project and the account, and asks before it changes anything. The person must then sign out and in again.
+
+In code, every server action and route for admins calls `requireAdmin()` from `lib/auth/admin.ts` first.
+
 ## Change the database
 
 1. Edit `lib/db/schema.ts`.
