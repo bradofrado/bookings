@@ -36,7 +36,7 @@ export const BookingConfirmationEmail = ({
       </Text>
 
       <Text className="text-brand-charcoal text-base leading-relaxed m-0 mb-4">
-        Thank you for your booking request! We've received your information and
+        Thank you for your booking request! We&apos;ve received your information and
         will get back to you shortly to confirm your appointment.
       </Text>
 
@@ -128,7 +128,7 @@ export const BookingConfirmationEmail = ({
       </Section>
 
       <Text className="text-brand-charcoal text-base leading-relaxed m-0 mb-4">
-        We'll review your request and send you a confirmation email within 24
+        We&apos;ll review your request and send you a confirmation email within 24
         hours.
       </Text>
 

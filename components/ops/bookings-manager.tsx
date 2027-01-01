@@ -145,7 +145,7 @@ export function BookingsManager({ initialBookings }: BookingsManagerProps) {
                     <Select
                       value={booking.status}
                       onValueChange={(value) =>
-                        handleStatusChange(booking.id, value as any)
+                        handleStatusChange(booking.id, value as Parameters<typeof handleStatusChange>[1])
                       }
                       disabled={updatingId === booking.id}
                     >
