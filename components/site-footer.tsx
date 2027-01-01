@@ -1,39 +1,54 @@
-import { Camera } from 'lucide-react';
+import { Logo } from '@/components/site/logo';
+import { NavLink } from '@/components/site/nav-link';
+import { focusRing } from '@/components/site/styles';
+import { getMenuLinks, site } from '@/lib/site';
+import { cn } from '@/lib/utils';
+
+const linkStyle = cn(
+  'text-sm tracking-wide text-muted-foreground transition-colors hover:text-foreground',
+  focusRing
+);
+const rowStyle = 'flex flex-wrap items-center justify-center gap-x-8 gap-y-4';
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-brand-taupe/40 bg-brand-sand/30 py-16">
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="flex flex-col items-center gap-6 text-center">
-          <div className="flex items-center gap-2">
-            <Camera className="h-4 w-4 text-brand-teal" />
-            <span className="font-serif text-lg text-foreground">
-              Meadow & Co
-            </span>
-          </div>
-          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Professional portrait photography capturing authentic moments for
-            couples and families.
-          </p>
-          <div className="flex items-center gap-8">
-            <a
-              href="mailto:hello@comeadow.com"
-              className="text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground"
-            >
-              hello@comeadow.com
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 text-center">
+        <Logo className="size-16" />
+        <nav aria-label="Footer">
+          <ul role="list" className={rowStyle}>
+            {getMenuLinks().map((link) => (
+              <li key={link.href}>
+                <NavLink {...link} />
+              </li>
+            ))}
+            <li>
+              <NavLink href="/login" label="Client login" />
+            </li>
+          </ul>
+        </nav>
+        <ul role="list" className={rowStyle}>
+          <li>
+            <a href={`mailto:${site.email}`} className={linkStyle}>
+              {site.email}
             </a>
-            <span className="text-border">|</span>
-            <a
-              href="tel:+18016719331"
-              className="text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground"
-            >
-              (801) 671-9331
+          </li>
+          <li>
+            <a href={site.phone.href} className={linkStyle}>
+              {site.phone.label}
             </a>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            {'Meadow & Co. All rights reserved.'}
-          </p>
-        </div>
+          </li>
+          {site.socialLinks.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} className={linkStyle}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-muted-foreground">
+          © {new Date().getFullYear()} {site.name}
+        </p>
       </div>
     </footer>
   );
