@@ -50,6 +50,10 @@ The script changes the Supabase project that `.env.local` points to. It names th
 
 In code, every server action and route for admins calls `requireAdmin()` from `lib/auth/admin.ts` first.
 
+## Page sections
+
+The shared sections of the public pages are in `components/site`. With `pnpm dev` running, <http://localhost:3000/dev/sections> shows them all with sample content. It is a 404 in production.
+
 ## Change the database
 
 1. Edit `lib/db/schema.ts`.
