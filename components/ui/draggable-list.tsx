@@ -12,6 +12,7 @@ import {
 } from '@dnd-kit/core';
 import {
   arrayMove,
+  rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
@@ -38,17 +39,22 @@ interface DraggableListProps<T> {
   ) => ReactNode;
   getItemId: (item: T) => string | number;
   className?: string;
+  /** How the items are laid out. The caller still writes the markup around them. */
+  layout?: 'list' | 'grid';
+  /** Names an item to screen readers, for lists where the text beside it does not. */
+  getItemLabel?: (item: T) => string;
 }
 
 interface SortableItemProps {
   id: string | number;
+  label?: string;
   children: (options: {
     button: ReactNode;
     attributes: SortableOptions;
   }) => ReactNode;
 }
 
-function SortableItem({ id, children }: SortableItemProps) {
+function SortableItem({ id, label, children }: SortableItemProps) {
   const {
     attributes,
     listeners,
@@ -74,7 +80,9 @@ function SortableItem({ id, children }: SortableItemProps) {
             {...listeners}
           >
             <GripVertical className="size-4" />
-            <span className="sr-only">Drag to reorder</span>
+            <span className="sr-only">
+              {label ? `Move ${label}` : 'Drag to reorder'}
+            </span>
           </button>
         ),
         attributes: {
@@ -93,6 +101,8 @@ export function DraggableList<T>({
   renderItem,
   getItemId,
   className,
+  layout = 'list',
+  getItemLabel,
 }: DraggableListProps<T>) {
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -119,18 +129,47 @@ export function DraggableList<T>({
 
   const itemIds = items.map((item) => String(getItemId(item)));
 
+  function place(id: string | number) {
+    return `position ${itemIds.indexOf(String(id)) + 1} of ${items.length}`;
+  }
+  function label(id: string | number) {
+    const item = items.find((item) => String(getItemId(item)) === String(id));
+    return item && getItemLabel ? getItemLabel(item) : 'the item';
+  }
+  // Without labels, the announcements of dnd-kit stay as they are.
+  const accessibility = getItemLabel && {
+    // Keeps the hidden text of dnd-kit out of the list that the caller wraps around.
+    container: typeof document === 'undefined' ? undefined : document.body,
+    announcements: {
+      onDragStart: ({ active }: Pick<DragEndEvent, 'active'>) =>
+        `Picked up ${label(active.id)}, at ${place(active.id)}.`,
+      onDragOver: ({ active, over }: Pick<DragEndEvent, 'active' | 'over'>) =>
+        over ? `${label(active.id)} is over ${place(over.id)}.` : undefined,
+      onDragEnd: ({ active, over }: Pick<DragEndEvent, 'active' | 'over'>) =>
+        `Dropped ${label(active.id)}${over ? ` at ${place(over.id)}` : ''}.`,
+      onDragCancel: ({ active }: Pick<DragEndEvent, 'active'>) =>
+        `Cancelled. ${label(active.id)} is back at ${place(active.id)}.`,
+    },
+  };
+
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={handleDragEnd}
+      accessibility={accessibility}
     >
-      <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={itemIds}
+        strategy={
+          layout === 'grid' ? rectSortingStrategy : verticalListSortingStrategy
+        }
+      >
         <>
           {items.map((item) => {
             const id = String(getItemId(item));
             return (
-              <SortableItem key={id} id={id}>
+              <SortableItem key={id} id={id} label={getItemLabel?.(item)}>
                 {(options) => renderItem(item, options)}
               </SortableItem>
             );
