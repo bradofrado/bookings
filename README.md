@@ -64,6 +64,17 @@ The files are in Vercel Blob. The `photos` table records them, and `photo_placem
 
 The browser uploads an original to `uploads/` through `/api/upload`. Then `createPhoto` in `lib/actions/photo.actions.ts` resizes it, removes the camera data, saves the result in `images/site/` and deletes the original.
 
+To fill the empty places with the photos from `assets/images`:
+
+```sh
+pnpm photos:import          # only shows what would happen, and where
+pnpm photos:import --apply  # asks, then uploads the photos and places them
+```
+
+It uses the database and Blob store that `.env.local` points to, unless the shell sets `POSTGRES_URL` or `BLOB_READ_WRITE_TOKEN`. Run `pnpm db:migrate` first. A place that already has a photo, even a hidden one, is left alone, so it is safe to run again.
+
+The files have fixed names in `images/site/import/`. Do not import into two databases that share one Blob store: deleting a photo in one would break it in the other.
+
 ## Change the database
 
 1. Edit `lib/db/schema.ts`.
