@@ -71,8 +71,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        // One font for everything. It is chosen in app/layout.tsx.
+        sans: ['var(--font-site)', 'Georgia', 'serif'],
+        serif: ['var(--font-site)', 'Georgia', 'serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',

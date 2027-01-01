@@ -1,4 +1,4 @@
-import { getCurrentUser } from '@/lib/actions/auth.actions';
+import { requireAdmin } from '@/lib/auth/admin';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { NextResponse } from 'next/server';
 
@@ -14,16 +14,16 @@ export async function POST(request: Request): Promise<NextResponse> {
 
         // ⚠️ Authenticate users before generating the token.
         // Otherwise, you're allowing anonymous uploads.
-        const user = await getCurrentUser();
-        if (user?.user_metadata.role !== 'admin') {
-          throw new Error('Not authorized');
+        const auth = await requireAdmin();
+        if (!auth.success) {
+          throw new Error(auth.error);
         }
 
         return {
           allowedContentTypes: ['image/jpeg', 'image/png', 'image/gif'],
           tokenPayload: JSON.stringify({
             // optional, sent to your server on upload completion
-            userId: user.id,
+            userId: auth.user.id,
           }),
         };
       },

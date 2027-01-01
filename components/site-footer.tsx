@@ -30,7 +30,7 @@ export function SiteFooter() {
               (801) 671-9331
             </a>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground/60">
+          <p className="mt-4 text-xs text-muted-foreground">
             {'Meadow & Co. All rights reserved.'}
           </p>
         </div>

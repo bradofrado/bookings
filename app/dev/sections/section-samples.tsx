@@ -1,0 +1,183 @@
+import type { StaticImageData } from 'next/image';
+import Ellis3 from '@/assets/images/ellis-3.jpeg';
+import Ellis7 from '@/assets/images/ellis-7.jpeg';
+import Family from '@/assets/images/family.jpeg';
+import Hero from '@/assets/images/hero.jpg';
+import Kylie from '@/assets/images/kylie-1.jpeg';
+import Truscott2 from '@/assets/images/truscott-2.jpeg';
+import { ButtonLink } from '@/components/site/button-link';
+import { CtaBanner } from '@/components/site/cta-banner';
+import { IntroPanel } from '@/components/site/intro-panel';
+import { LinkRow } from '@/components/site/link-row';
+import { PageBanner } from '@/components/site/page-banner';
+import { PhotoGrid } from '@/components/site/photo-grid';
+import { SectionHeading } from '@/components/site/section-heading';
+import { SplitRow } from '@/components/site/split-row';
+import { TestimonialCards } from '@/components/site/testimonial-cards';
+import type { SitePhoto } from '@/components/site/types';
+
+const sample = (image: StaticImageData, name: string): SitePhoto => ({
+  url: image.src,
+  alt: `Sample photo: ${name}`,
+  width: image.width,
+  height: image.height,
+});
+
+const hero = sample(Hero, 'hero');
+const family = sample(Family, 'family');
+const portrait = sample(Kylie, 'portrait');
+const couple = sample(Ellis7, 'couple, landscape');
+const white: SitePhoto = {
+  url: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="3" height="2"><rect width="3" height="2" fill="#fff"/></svg>')}`,
+  alt: 'Sample photo: plain white, the brightest a photo can be',
+  width: 3,
+  height: 2,
+};
+const grid = [
+  sample(Ellis3, 'couple, portrait'),
+  couple,
+  family,
+  sample(Truscott2, 'family, portrait'),
+  hero,
+];
+
+const short = 'This is sample text for a section.';
+const long =
+  'This is a much longer sample text, to show what a section does when someone writes more than expected. It keeps going for several sentences. The panel should grow with it, and nothing should be cut off or run into the photo. On a phone it takes up many lines, and it should still be comfortable to read. Averyveryverylongwordwithoutanyspacesinitatallshouldalsowrap.';
+const longTitle = 'A sample title that is a good deal longer than most titles';
+
+const button = { href: '#button', label: 'Sample button' };
+const link = { href: '#link', label: 'Sample link' };
+const longLabel = {
+  href: '#long',
+  label: 'A sample label that is longer than usual',
+};
+
+function Sample({
+  name,
+  children,
+}: {
+  name: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div data-sample={name}>
+      <p className="mb-6 border-t border-dashed border-brand-taupe px-6 pt-2 font-mono text-xs text-muted-foreground">
+        {name}
+      </p>
+      {children}
+    </div>
+  );
+}
+
+export function SectionSamples() {
+  return (
+    <main className="space-y-16 pb-16">
+      <Sample name="PageBanner">
+        <PageBanner photo={hero} title="Sample title" text={short} />
+      </Sample>
+      <Sample name="PageBanner, no text">
+        <PageBanner photo={family} title="Sample title" />
+      </Sample>
+      <Sample name="PageBanner, white photo and long text">
+        <PageBanner photo={white} title={longTitle} text={long} />
+      </Sample>
+
+      <Sample name="SectionHeading">
+        <SectionHeading eyebrow="Small line" title="Sample heading" />
+      </Sample>
+      <Sample name="SectionHeading, no small line">
+        <SectionHeading title="Sample heading" />
+      </Sample>
+      <Sample name="SectionHeading, long text">
+        <SectionHeading eyebrow={longTitle} title={longTitle} />
+      </Sample>
+
+      <Sample name="SplitRow">
+        <SplitRow
+          photo={couple}
+          title="Sample row"
+          text={short}
+          price="From $000"
+          link={link}
+        />
+      </Sample>
+      <Sample name="SplitRow, flipped, no price">
+        <SplitRow photo={family} title="Sample row" text={short} link={link} flip />
+      </Sample>
+      <Sample name="SplitRow, long text">
+        <SplitRow
+          photo={portrait}
+          title={longTitle}
+          text={`${long} ${long}`}
+          price="From $000"
+          link={longLabel}
+        />
+      </Sample>
+
+      <Sample name="IntroPanel">
+        <IntroPanel photo={portrait} title="Sample intro" text={short} button={button} />
+      </Sample>
+      <Sample name="IntroPanel, long text">
+        <IntroPanel photo={portrait} title={longTitle} text={`${long} ${long}`} button={longLabel} />
+      </Sample>
+
+      <Sample name="PhotoGrid">
+        <PhotoGrid photos={grid} />
+      </Sample>
+      <Sample name="PhotoGrid, one photo">
+        <PhotoGrid photos={[couple]} />
+      </Sample>
+      <Sample name="PhotoGrid, empty list (shows nothing)">
+        <PhotoGrid photos={[]} />
+      </Sample>
+
+      <Sample name="TestimonialCards">
+        <TestimonialCards
+          testimonials={[
+            { quote: short, name: 'Sample name' },
+            { quote: long, name: 'A sample name that is longer' },
+            { quote: short, name: 'Sample name' },
+          ]}
+        />
+      </Sample>
+      <Sample name="TestimonialCards, two">
+        <TestimonialCards
+          testimonials={[
+            { quote: short, name: 'Sample name' },
+            { quote: short, name: 'Sample name' },
+          ]}
+        />
+      </Sample>
+      <Sample name="TestimonialCards, one">
+        <TestimonialCards testimonials={[{ quote: short, name: 'Sample name' }]} />
+      </Sample>
+      <Sample name="TestimonialCards, empty list (shows nothing)">
+        <TestimonialCards testimonials={[]} />
+      </Sample>
+
+      <Sample name="LinkRow">
+        <LinkRow
+          links={[
+            { href: '#about', label: 'About' },
+            { href: '#portfolio', label: 'Portfolio' },
+            { href: '#contact', label: 'Contact' },
+          ]}
+        />
+      </Sample>
+
+      <Sample name="CtaBanner">
+        <CtaBanner photo={hero} text={short} button={button} />
+      </Sample>
+      <Sample name="CtaBanner, white photo and long text">
+        <CtaBanner photo={white} text={long} button={longLabel} />
+      </Sample>
+
+      <Sample name="ButtonLink">
+        <div className="px-6 text-center">
+          <ButtonLink {...button} />
+        </div>
+      </Sample>
+    </main>
+  );
+}
