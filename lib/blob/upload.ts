@@ -1,4 +1,4 @@
-import { ListBlobResult, PutBlobResult, list, put } from '@vercel/blob';
+import { ListFoldedBlobResult, PutBlobResult, list, put } from '@vercel/blob';
 
 export const uploadImage = async (
   imageName: string,
@@ -6,13 +6,18 @@ export const uploadImage = async (
 ): Promise<PutBlobResult> => {
   const blob = await put(`images/${imageName}`, imageFile, {
     access: 'public',
+    addRandomSuffix: true,
   });
 
   return blob;
 };
 
-export const listImages = async (): Promise<ListBlobResult> => {
-  const images = await list({ prefix: 'images/' });
+/**
+ * The location photos. Leaves out folders, because a site photo in `images/site/`
+ * can be deleted without checking whether a location uses it.
+ */
+export const listImages = async (): Promise<ListFoldedBlobResult> => {
+  const images = await list({ prefix: 'images/', mode: 'folded' });
 
   return images;
 };
