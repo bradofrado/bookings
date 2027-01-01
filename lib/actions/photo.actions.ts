@@ -100,6 +100,22 @@ export async function createPhoto(input: { url: string; alt: string }) {
   return result;
 }
 
+/**
+ * Deletes an original that was uploaded but never saved. It may still hold the
+ * GPS location, so it must not stay in the store.
+ */
+export async function discardUpload(url: string) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
+  const original = z.string().refine(isUploadedOriginal).safeParse(url);
+  if (!original.success) {
+    return { success: false as const, error: 'This file was not uploaded to this site.' };
+  }
+  await cleanUpFiles([original.data]);
+  return { success: true as const };
+}
+
 export async function updatePhotoAlt(id: number, alt: string) {
   const auth = await requireAdmin();
   if (!auth.success) return auth;

@@ -4,8 +4,10 @@ import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as photoActions from '@/lib/actions/photo.actions';
 import { db } from '@/lib/db';
-import { photoPlacements, photos } from '@/lib/db/schema';
+import { bookingServices, photoPlacements, photos } from '@/lib/db/schema';
+import { defaultPhoto, getSinglePhoto } from '@/lib/photos/queries';
 import type { PhotoSpotKey } from '@/lib/photos/spots';
+import { getPublicServices } from '@/lib/services/queries';
 import { del, fetchFile, put, storedFiles, storeToken, storeUrl } from '@/tests/mocks/blob';
 import { adminUser, notAdmins, signInAs } from '@/tests/mocks/supabase';
 
@@ -14,7 +16,7 @@ vi.mock('@vercel/blob', () => import('@/tests/mocks/blob'));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 const {
-  addToGallery, createPhoto, deletePhoto, listPhotos, removeFromSpot, reorderGallery,
+  addToGallery, createPhoto, deletePhoto, discardUpload, listPhotos, removeFromSpot, reorderGallery,
   setPlacementVisible, setSinglePhoto, updatePhotoAlt,
 } = photoActions;
 
@@ -79,6 +81,7 @@ describe('access', () => {
   const calls: { [Name in keyof typeof photoActions]: Parameters<(typeof photoActions)[Name]> } = {
     listPhotos: [],
     createPhoto: [{ url: original, alt: 'A field' }],
+    discardUpload: [original],
     updatePhotoAlt: [1, 'Changed'],
     deletePhoto: [3],
     setSinglePhoto: ['home.hero', 2],
@@ -132,8 +135,25 @@ describe('access', () => {
       expect(revalidatePath).not.toHaveBeenCalled();
     } else {
       expect(await readEverything()).not.toEqual(before);
-      expect(revalidatePath).toHaveBeenCalledWith('/', 'layout');
+      // An original is not on any page, so there is nothing to refresh.
+      if (name === 'discardUpload') expect(revalidatePath).not.toHaveBeenCalled();
+      else expect(revalidatePath).toHaveBeenCalledWith('/', 'layout');
     }
+  });
+});
+
+describe('discardUpload', () => {
+  it('deletes only originals in this store', async () => {
+    storedFiles.set('uploads/IMG_1-x.jpg', await jpeg());
+    await addPhotos(1);
+
+    for (const url of [`${storeUrl}/images/site/1.jpg`, 'https://example.com/uploads/a.jpg', '']) {
+      expect(await discardUpload(url)).toMatchObject({ success: false });
+    }
+    expect(del).not.toHaveBeenCalled();
+
+    expect(await discardUpload(original)).toEqual({ success: true });
+    expect([...storedFiles.keys()]).toEqual(['images/site/1.jpg']);
   });
 });
 
@@ -394,5 +414,29 @@ describe('spots', () => {
       expect(await addToGallery('couples.gallery', [id])).toMatchObject({ success: false });
     }
     expect((await readEverything()).photos).toHaveLength(4);
+  });
+});
+
+describe('what visitors see', () => {
+  it('changes with the photo of a single spot', async () => {
+    await addPhotos(1);
+    expect(await getSinglePhoto('home.hero')).toEqual(defaultPhoto);
+    await setSinglePhoto('home.hero', 1);
+    expect(await getSinglePhoto('home.hero')).toMatchObject({ alt: 'Photo 1' });
+  });
+
+  it('includes Brand Shoot only while its gallery has a visible photo', async () => {
+    await addPhotos(1);
+    await db.insert(bookingServices).values({
+      value: 'brand-shoot', label: 'Brand Shoot', price: 20000, duration: 60,
+      page: 'portraits', requiresGallery: 'portraits.brand',
+    });
+    const services = async () => (await getPublicServices()).map(({ label }) => label);
+
+    expect(await services()).toEqual([]);
+    await addToGallery('portraits.brand', [1]);
+    expect(await services()).toEqual(['Brand Shoot']);
+    await setPlacementVisible(1, false);
+    expect(await services()).toEqual([]);
   });
 });

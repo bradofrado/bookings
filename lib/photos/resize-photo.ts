@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { fileProblems } from './limits';
 import { PhotoError } from './photo-error';
 
 // Scripts use this file too, so it must not import 'server-only'.
@@ -45,9 +46,7 @@ function checkFileType(file: Buffer) {
   // AVIF files have the same structure, but always name "avif" as a brand.
   const isHeif = text(4, 8) === 'ftyp' && /^(he[iv]|mif1|msf1)/.test(text(8, 12));
   if (isHeif && !text(8, 64).includes('avif')) {
-    throw new PhotoError(
-      'iPhone HEIC photos are not supported. Export the photo as JPEG and upload it again.'
-    );
+    throw new PhotoError(fileProblems.heic);
   }
-  throw new PhotoError('This file is not a JPEG, PNG or WebP photo.');
+  throw new PhotoError(fileProblems.wrongType);
 }

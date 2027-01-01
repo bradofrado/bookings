@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { del, put } from '@vercel/blob';
-import { MAX_PHOTO_BYTES, MAX_PHOTO_MB, UPLOADS_FOLDER } from './limits';
+import { fileProblems, MAX_PHOTO_BYTES, UPLOADS_FOLDER } from './limits';
 import { PhotoError } from './photo-error';
 
 /**
@@ -42,7 +42,7 @@ export async function downloadOriginal(url: string): Promise<Buffer> {
   for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
     size += chunk.byteLength;
     if (size > MAX_PHOTO_BYTES) {
-      throw new PhotoError(`This photo is larger than ${MAX_PHOTO_MB} MB.`);
+      throw new PhotoError(fileProblems.tooLarge);
     }
     chunks.push(chunk);
   }
