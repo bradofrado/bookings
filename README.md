@@ -58,6 +58,12 @@ In code, every server action and route for admins calls `requireAdmin()` from `l
 
 The shared sections of the public pages are in `components/site`. With `pnpm dev` running, <http://localhost:3000/dev/sections> shows them all with sample content. It is a 404 in production.
 
+## Site photos
+
+The files are in Vercel Blob. The `photos` table records them, and `photo_placements` records where each one appears. `lib/photos/spots.ts` lists the places.
+
+The browser uploads an original to `uploads/` through `/api/upload`. Then `createPhoto` in `lib/actions/photo.actions.ts` resizes it, removes the camera data, saves the result in `images/site/` and deletes the original.
+
 ## Change the database
 
 1. Edit `lib/db/schema.ts`.
