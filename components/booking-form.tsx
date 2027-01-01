@@ -242,7 +242,7 @@ export function BookingForm() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-brand-teal"
+              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground focus-visible:ring-brand-teal"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -259,7 +259,7 @@ export function BookingForm() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-brand-teal"
+              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground focus-visible:ring-brand-teal"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -276,7 +276,7 @@ export function BookingForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-brand-teal"
+              className="rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground focus-visible:ring-brand-teal"
             />
           </div>
         </div>
@@ -524,7 +524,7 @@ export function BookingForm() {
               placeholder="Any special requests or additional information..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="min-h-[120px] rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-brand-teal"
+              className="min-h-[120px] rounded-none border-brand-taupe/40 bg-white text-foreground placeholder:text-muted-foreground focus-visible:ring-brand-teal"
             />
           </div>
         </div>
