@@ -7,8 +7,11 @@ This project uses PostgreSQL with Drizzle ORM to persist booking requests and ma
 ### Tables
 
 1. **booking_services** - Photography service packages
-   - Fields: id, value, label, description, price (cents), duration (minutes), isActive, displayOrder, timestamps
+   - Fields: id, value, label, description, price (cents), duration (minutes), page, requiresGallery, isActive, displayOrder, timestamps
    - 6 services seeded (brand-shoot, extended-family, medium-family, small-family, couple, individual)
+   - `page` is a key from `lib/services/pages.ts`. A service with no page is listed only on the contact form
+   - `requiresGallery` is a gallery key from `lib/photos/spots.ts`. The service is public only while that gallery has a visible photo
+   - Public pages read them with `lib/services/queries.ts`
 
 2. **booking_locations** - Photography shoot locations
    - Fields: id, value, name, imageUrl, address, isActive, displayOrder, timestamps

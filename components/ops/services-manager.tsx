@@ -5,6 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
@@ -44,11 +51,22 @@ import {
   reorderServices,
 } from '@/lib/actions/ops.actions';
 import type { BookingService } from '@/lib/types/booking.types';
+import {
+  gallerySpots,
+  isGallerySpotKey,
+  type GallerySpotKey,
+} from '@/lib/photos/spots';
+import { isServicePage, servicePages } from '@/lib/services/pages';
 import { DraggableList } from '@/components/ui/draggable-list';
 
 interface ServicesManagerProps {
   initialServices: BookingService[];
+  /** Galleries with a visible photo. */
+  galleriesWithPhotos: GallerySpotKey[];
 }
+
+// A select item cannot have an empty value.
+const NO_PAGE = 'none';
 
 const emptyForm = {
   value: '',
@@ -56,11 +74,17 @@ const emptyForm = {
   description: '',
   price: '',
   duration: '',
+  page: NO_PAGE,
+  hideUntilPhotos: false,
+  requiresGallery: '',
   isActive: true,
   displayOrder: '0',
 };
 
-export function ServicesManager({ initialServices }: ServicesManagerProps) {
+export function ServicesManager({
+  initialServices,
+  galleriesWithPhotos,
+}: ServicesManagerProps) {
   const [services, setServices] = useState(initialServices);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -82,6 +106,9 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
       description: service.description ?? '',
       price: String(service.price / 100),
       duration: String(service.duration),
+      page: service.page ?? NO_PAGE,
+      hideUntilPhotos: service.requiresGallery !== null,
+      requiresGallery: service.requiresGallery ?? '',
       isActive: service.isActive,
       displayOrder: String(service.displayOrder),
     });
@@ -94,12 +121,23 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
     setLoading(true);
     setError(null);
 
+    const requiresGallery = isGallerySpotKey(form.requiresGallery)
+      ? form.requiresGallery
+      : null;
+    if (form.hideUntilPhotos && !requiresGallery) {
+      setError('Choose the gallery that needs photos.');
+      setLoading(false);
+      return;
+    }
+
     const payload = {
       value: form.value.trim(),
       label: form.label.trim(),
       description: form.description.trim() || null,
       price: Math.round(parseFloat(form.price) * 100),
       duration: parseInt(form.duration, 10),
+      page: isServicePage(form.page) ? form.page : null,
+      requiresGallery: form.hideUntilPhotos ? requiresGallery : null,
       isActive: form.isActive,
       displayOrder: parseInt(form.displayOrder, 10) || 0,
     };
@@ -180,7 +218,7 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
               Add Service
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="font-serif">
                 {editingId !== null ? 'Edit Service' : 'New Service'}
@@ -246,6 +284,64 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
                     }
                   />
                 </div>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="svc-page">Page</Label>
+                <Select
+                  value={form.page}
+                  onValueChange={(page) => setForm({ ...form, page })}
+                >
+                  <SelectTrigger id="svc-page" aria-describedby="svc-page-hint">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {servicePages.map(({ key, label }) => (
+                      <SelectItem key={key} value={key}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={NO_PAGE}>None</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p id="svc-page-hint" className="text-xs text-muted-foreground">
+                  A service with no page appears only on the contact form.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="svc-hide"
+                    checked={form.hideUntilPhotos}
+                    onCheckedChange={(hideUntilPhotos) =>
+                      setForm({ ...form, hideUntilPhotos })
+                    }
+                  />
+                  <Label htmlFor="svc-hide">
+                    Hide until its gallery has photos
+                  </Label>
+                </div>
+                {form.hideUntilPhotos && (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="svc-gallery">Gallery</Label>
+                    <Select
+                      value={form.requiresGallery}
+                      onValueChange={(requiresGallery) =>
+                        setForm({ ...form, requiresGallery })
+                      }
+                    >
+                      <SelectTrigger id="svc-gallery">
+                        <SelectValue placeholder="Choose a gallery" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {gallerySpots.map(({ key, label }) => (
+                          <SelectItem key={key} value={key}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
               </div>
               <div className="flex gap-4">
                 <div className="flex flex-1 flex-col gap-1.5">
@@ -315,6 +411,9 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
                 Duration
               </TableHead>
               <TableHead className="text-xs uppercase tracking-wider">
+                Page
+              </TableHead>
+              <TableHead className="text-xs uppercase tracking-wider">
                 Status
               </TableHead>
               <TableHead className="text-right text-xs uppercase tracking-wider">
@@ -326,7 +425,7 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
             {services.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="py-8 text-center text-sm text-muted-foreground"
                 >
                   No services yet. Add one to get started.
@@ -351,6 +450,10 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
                     <TableCell>{formatPrice(service.price)}</TableCell>
                     <TableCell>{service.duration} min</TableCell>
                     <TableCell>
+                      {servicePages.find(({ key }) => key === service.page)
+                        ?.label ?? 'Contact form only'}
+                    </TableCell>
+                    <TableCell>
                       <Badge
                         variant={service.isActive ? 'default' : 'secondary'}
                         className={
@@ -361,6 +464,15 @@ export function ServicesManager({ initialServices }: ServicesManagerProps) {
                       >
                         {service.isActive ? 'Active' : 'Inactive'}
                       </Badge>
+                      {service.isActive &&
+                        service.requiresGallery &&
+                        !galleriesWithPhotos.includes(
+                          service.requiresGallery
+                        ) && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Hidden: no photos yet
+                          </p>
+                        )}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">

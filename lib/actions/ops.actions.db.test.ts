@@ -139,3 +139,52 @@ describe('ops actions', () => {
     });
   });
 });
+
+describe('service page and gallery', () => {
+  beforeEach(() => signInAs(adminUser));
+
+  it('can be set and cleared', async () => {
+    const placed = { page: 'portraits', requiresGallery: 'portraits.brand' } as const;
+    expect(await opsActions.createService({ ...service, value: 'new', ...placed })).toMatchObject({
+      success: true,
+      data: placed,
+    });
+    expect(await opsActions.updateService(1, placed)).toMatchObject({ success: true, data: placed });
+
+    // An update that leaves them out keeps them.
+    expect(await opsActions.updateService(1, { price: 1 })).toMatchObject({ data: placed });
+
+    const cleared = { page: null, requiresGallery: null };
+    expect(await opsActions.updateService(1, cleared)).toMatchObject({
+      success: true,
+      data: cleared,
+    });
+  });
+
+  it.each([
+    ['an unknown page', { page: 'weddings' }, 'Unknown page'],
+    ['an empty page', { page: '' }, 'Unknown page'],
+    ['an unknown gallery', { requiresGallery: 'portraits.pets' }, 'Unknown gallery'],
+    ['a spot that is not a gallery', { requiresGallery: 'home.hero' }, 'Unknown gallery'],
+  ])('refuses %s', async (_, data, error) => {
+    const before = await readEverything();
+    const refused = { success: false, error };
+
+    // The types refuse these too, but a caller can send anything.
+    expect(await opsActions.updateService(1, data as object)).toEqual(refused);
+    expect(
+      await opsActions.createService({ ...service, value: 'new', ...(data as object) })
+    ).toEqual(refused);
+
+    expect(await readEverything()).toEqual(before);
+  });
+});
+
+it.each([
+  'createService', 'updateService', 'deleteService', 'reorderServices',
+  'createLocation', 'updateLocation', 'deleteLocation', 'reorderLocations',
+] as const)('%s refreshes every page', async (name) => {
+  signInAs(adminUser);
+  await call(name);
+  expect(vi.mocked(revalidatePath).mock.calls).toEqual([['/', 'layout']]);
+});

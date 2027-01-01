@@ -11,8 +11,20 @@ import {
 import { eq, asc, desc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/admin';
+import { isGallerySpotKey, type GallerySpotKey } from '@/lib/photos/spots';
+import { isServicePage, type ServicePage } from '@/lib/services/pages';
 
 // ─── Services ────────────────────────────────────────────────────────────────
+
+/** Types do not protect an action, because anyone can call it with any value. */
+function checkServicePlacement(data: { page?: unknown; requiresGallery?: unknown }) {
+  if (data.page != null && !isServicePage(data.page)) {
+    return { success: false as const, error: 'Unknown page' };
+  }
+  if (data.requiresGallery != null && !isGallerySpotKey(data.requiresGallery)) {
+    return { success: false as const, error: 'Unknown gallery' };
+  }
+}
 
 export async function getAllServices() {
   const auth = await requireAdmin();
@@ -36,16 +48,20 @@ export async function createService(data: {
   description: string | null;
   price: number;
   duration: number;
+  page?: ServicePage | null;
+  requiresGallery?: GallerySpotKey | null;
   isActive: boolean;
   displayOrder: number;
 }) {
   const auth = await requireAdmin();
   if (!auth.success) return auth;
 
+  const invalid = checkServicePlacement(data);
+  if (invalid) return invalid;
+
   try {
     const [service] = await db.insert(bookingServices).values(data).returning();
-    revalidatePath('/ops');
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true as const, data: service };
   } catch (error) {
     console.error('Failed to create service:', error);
@@ -61,6 +77,8 @@ export async function updateService(
     description?: string | null;
     price?: number;
     duration?: number;
+    page?: ServicePage | null;
+    requiresGallery?: GallerySpotKey | null;
     isActive?: boolean;
     displayOrder?: number;
   }
@@ -68,14 +86,16 @@ export async function updateService(
   const auth = await requireAdmin();
   if (!auth.success) return auth;
 
+  const invalid = checkServicePlacement(data);
+  if (invalid) return invalid;
+
   try {
     const [service] = await db
       .update(bookingServices)
       .set({ ...data, updatedAt: new Date() })
       .where(eq(bookingServices.id, id))
       .returning();
-    revalidatePath('/ops');
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true as const, data: service };
   } catch (error) {
     console.error('Failed to update service:', error);
@@ -89,8 +109,7 @@ export async function deleteService(id: number) {
 
   try {
     await db.delete(bookingServices).where(eq(bookingServices.id, id));
-    revalidatePath('/ops');
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true as const };
   } catch (error) {
     console.error('Failed to delete service:', error);
@@ -116,8 +135,7 @@ export async function reorderServices(
           .where(eq(bookingServices.id, id));
       }
     });
-    revalidatePath('/ops');
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true as const };
   } catch (error) {
     console.error('Failed to reorder services:', error);
@@ -156,8 +174,7 @@ export async function createLocation(data: {
 
   try {
     const [location] = await db.insert(bookingLocations).values(data).returning();
-    revalidatePath('/ops');
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true as const, data: location };
   } catch (error) {
     console.error('Failed to create location:', error);
@@ -185,8 +202,7 @@ export async function updateLocation(
       .set({ ...data, updatedAt: new Date() })
       .where(eq(bookingLocations.id, id))
       .returning();
-    revalidatePath('/ops');
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true as const, data: location };
   } catch (error) {
     console.error('Failed to update location:', error);
@@ -200,8 +216,7 @@ export async function deleteLocation(id: number) {
 
   try {
     await db.delete(bookingLocations).where(eq(bookingLocations.id, id));
-    revalidatePath('/ops');
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true as const };
   } catch (error) {
     console.error('Failed to delete location:', error);
@@ -227,8 +242,7 @@ export async function reorderLocations(
           .where(eq(bookingLocations.id, id));
       }
     });
-    revalidatePath('/ops');
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true as const };
   } catch (error) {
     console.error('Failed to reorder locations:', error);

@@ -1,6 +1,7 @@
 import { pgTable, varchar, text, integer, timestamp, boolean, time, date, unique, check, index } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
-import type { PhotoSpotKey } from '../photos/spots';
+import type { GallerySpotKey, PhotoSpotKey } from '../photos/spots';
+import type { ServicePage } from '../services/pages';
 
 // Booking Services Table
 export const bookingServices = pgTable('booking_services', {
@@ -10,6 +11,8 @@ export const bookingServices = pgTable('booking_services', {
   description: text('description'),
   price: integer('price').notNull(), // Price in cents
   duration: integer('duration').notNull(), // Duration in minutes
+  page: varchar('page', { length: 50 }).$type<ServicePage>(), // Where it is listed, from lib/services/pages.ts. Empty = contact form only
+  requiresGallery: varchar('requires_gallery', { length: 100 }).$type<GallerySpotKey>(), // Public only while this gallery has a visible photo
   isActive: boolean('is_active').notNull().default(true),
   displayOrder: integer('display_order').notNull().default(0),
   createdAt: timestamp('created_at').notNull().defaultNow(),

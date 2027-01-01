@@ -19,6 +19,8 @@ async function seed() {
         description: '1 hour professional brand photography session',
         price: 15000, // $150 in cents
         duration: 60,
+        page: 'portraits',
+        requiresGallery: 'portraits.brand',
         displayOrder: 1,
       },
       {
@@ -27,6 +29,7 @@ async function seed() {
         description: '1 hour 15 minute family photography session',
         price: 20000, // $200 in cents
         duration: 75,
+        page: 'families',
         displayOrder: 2,
       },
       {
@@ -35,6 +38,7 @@ async function seed() {
         description: '1 hour family photography session',
         price: 15000, // $150 in cents
         duration: 60,
+        page: 'families',
         displayOrder: 3,
       },
       {
@@ -43,6 +47,7 @@ async function seed() {
         description: '40 minute family photography session',
         price: 10000, // $100 in cents
         duration: 40,
+        page: 'families',
         displayOrder: 4,
       },
       {
@@ -51,6 +56,7 @@ async function seed() {
         description: '40 minute couples photography session',
         price: 10000, // $100 in cents
         duration: 40,
+        page: 'couples',
         displayOrder: 5,
       },
       {
@@ -59,6 +65,7 @@ async function seed() {
         description: '40 minute individual photography session',
         price: 10000, // $100 in cents
         duration: 40,
+        page: 'portraits',
         displayOrder: 6,
       },
     ]);
