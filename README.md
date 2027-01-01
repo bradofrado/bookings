@@ -21,11 +21,12 @@ Seed only once: a second run fails because the services already exist.
 
 ## Environment variables
 
-Set these in `.env.local`, which git ignores. The app needs every one except `BLOB_READ_WRITE_TOKEN` to start and build. A made-up value is enough for a service you are not using.
+Set these in `.env.local`, which git ignores. The app needs every one except `NEXT_PUBLIC_SITE_URL` and `BLOB_READ_WRITE_TOKEN` to start and build. A made-up value is enough for a service you are not using.
 
 | Variable | What it is for |
 | --- | --- |
 | `POSTGRES_URL` | The database. With `pnpm compose`: `postgres://postgres:password@localhost:5432/app` |
+| `NEXT_PUBLIC_SITE_URL` | Address of this site, such as `https://www.comeadow.com`. Google sign-in returns to it. Leave it empty locally |
 | `NEXT_PUBLIC_SUPABASE_URL` | Address of the Supabase project that handles sign-in, such as `https://<project>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase key that the browser uses |
 | `SUPABASE_SECRET_KEY` | Supabase key that the server uses. Keep it secret |
@@ -33,7 +34,7 @@ Set these in `.env.local`, which git ignores. The app needs every one except `BL
 | `RESEND_WEBHOOK_SECRET` | Checks that calls to `/api/events` come from Resend |
 | `BLOB_READ_WRITE_TOKEN` | Uploads photos to Vercel Blob. Only uploads need it |
 
-Vercel sets `VERCEL_PROJECT_PRODUCTION_URL` itself. It is the return address for Google sign-in, and locally the app uses `http://localhost:3000`.
+Without `NEXT_PUBLIC_SITE_URL`, the app uses `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets itself, and then `http://localhost:3000`. Supabase must allow `<site address>/auth/callback` as a redirect address.
 
 ## Change the database
 

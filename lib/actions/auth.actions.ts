@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { getSafePath } from '@/lib/safe-path';
+import { getSiteUrl } from '@/lib/site-url';
 import { createClient } from '@/lib/supabase/server';
 
 // Sign up with email/password
@@ -68,12 +70,18 @@ export async function signout() {
 export async function signInWithGoogle(redirectTo: string = '/') {
   const supabase = await createClient();
 
+  const callbackUrl = new URL(`${getSiteUrl()}/auth/callback`);
+  const next = getSafePath(redirectTo);
+  // Supabase compares the whole address, query included, with its list of
+  // allowed ones. Home is the default, so leave it out and match exactly.
+  if (next !== '/') {
+    callbackUrl.searchParams.set('next', next);
+  }
+
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${
-        process.env.VERCEL_PROJECT_PRODUCTION_URL || 'http://localhost:3000'
-      }/auth/callback`,
+      redirectTo: callbackUrl.toString(),
     },
   });
 
