@@ -23,6 +23,7 @@ export type InsertBookingRequest = InferInsertModel<typeof bookingRequests>;
 
 // Extended types with relations
 export type BookingRequestWithDetails = BookingRequest & {
-  service: BookingService;
+  /** Null means "Something else". */
+  service: BookingService | null;
   location: BookingLocation | null;
 };

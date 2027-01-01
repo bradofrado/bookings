@@ -11,6 +11,8 @@ import {
 import { eq, and, lte, gte, or, isNull } from 'drizzle-orm';
 import { sendEmail } from '../email/send-email';
 import { format } from 'date-fns';
+import { BOOKING_NOTIFICATION_EMAIL } from '../email/booking-notification-email';
+import { getDayOfWeek } from '../dates';
 import { formatPrice } from '../utils';
 import { BookingConfirmationEmail } from '@/components/email/booking-confirmation-email';
 import { AdminBookingNotificationEmail } from '@/components/email/admin-booking-notification-email';
@@ -174,7 +176,7 @@ export async function createBookingRequest(formData: {
 
     // Send admin notification email
     await sendEmail({
-      to: 'kyliesowjones@gmail.com', // Replace with actual admin email
+      to: BOOKING_NOTIFICATION_EMAIL,
       subject: `New Booking Request - #${booking.id}`,
       react: AdminBookingNotificationEmail({
         bookingId: booking.id,
@@ -207,8 +209,13 @@ export async function createBookingRequest(formData: {
   }
 }
 
-// Get available time slots for a given date
-export async function getAvailableSlots(date: Date): Promise<
+/**
+ * Get available time slots for a given date.
+ *
+ * Send the date as `YYYY-MM-DD` text. Only the old booking form still sends a
+ * `Date`, which is read in the time zone of the server.
+ */
+export async function getAvailableSlots(date: Date | string): Promise<
   | {
       success: true;
       data: {
@@ -220,10 +227,10 @@ export async function getAvailableSlots(date: Date): Promise<
 > {
   try {
     // Format date for database query (YYYY-MM-DD)
-    const dateStr = format(date, 'yyyy-MM-dd');
+    const dateStr = typeof date === 'string' ? date : format(date, 'yyyy-MM-dd');
 
     // Get day of week (0 = Sunday, 6 = Saturday)
-    const dayOfWeek = date.getDay();
+    const dayOfWeek = getDayOfWeek(dateStr);
 
     // Check for exceptions on this specific date
     const exceptions = await db
@@ -450,8 +457,8 @@ export async function getAvailableTimeSlotsForBooking(
       );
 
     // Convert booked times to "9:00 AM" format
-    const bookedTimes = existingBookings.map((booking) =>
-      formatTimeSlot(booking.requestedTime)
+    const bookedTimes = existingBookings.flatMap(({ requestedTime }) =>
+      requestedTime ? [formatTimeSlot(requestedTime)] : []
     );
 
     // Filter out booked times

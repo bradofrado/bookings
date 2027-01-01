@@ -1,3 +1,4 @@
+import { BOOKING_NOTIFICATION_EMAIL } from '@/lib/email/booking-notification-email';
 import { resend } from '@/lib/email/send-email';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
@@ -27,7 +28,7 @@ export const POST = async (request: NextRequest) => {
       const { data, error } = await resend.emails.receiving.forward({
         emailId: event.data.email_id,
         passthrough: false,
-        to: 'kyliesowjones@gmail.com',
+        to: BOOKING_NOTIFICATION_EMAIL,
         from: `Meadow & Co <${event.data.to[0]}>`,
         html: `<p>from ${event.data.from}</p>`,
       });

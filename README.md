@@ -32,6 +32,7 @@ Set these in `.env.local`, which git ignores. The app needs every one except `NE
 | `SUPABASE_SECRET_KEY` | Supabase key that the server uses. Keep it secret |
 | `RESEND_API_KEY` | Sends email through Resend. With a real key, submitting the booking form sends real email |
 | `RESEND_WEBHOOK_SECRET` | Checks that calls to `/api/events` come from Resend |
+| `BOOKING_NOTIFICATION_EMAIL` | Who is told about new booking requests, and gets the email that people send to the site's addresses. Use a mailbox outside `comeadow.com`, or that email could be forwarded in a loop |
 | `BLOB_READ_WRITE_TOKEN` | Uploads photos to Vercel Blob. Only uploads need it |
 
 Without `NEXT_PUBLIC_SITE_URL`, the app uses `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets itself, and then `http://localhost:3000`. Supabase must allow `<site address>/auth/callback` as a redirect address.
@@ -63,6 +64,12 @@ The shared sections of the public pages are in `components/site`. With `pnpm dev
 The files are in Vercel Blob. The `photos` table records them, and `photo_placements` records where each one appears. `lib/photos/spots.ts` lists the places.
 
 The browser uploads an original to `uploads/` through `/api/upload`. Then `createPhoto` in `lib/actions/photo.actions.ts` resizes it, removes the camera data, saves the result in `images/site/` and deletes the original.
+
+## Booking requests
+
+Contact form messages and the old booking form both fill `booking_requests`, which `/ops` shows. `createInquiry` in `lib/actions/inquiry.actions.ts` saves a contact form message, then emails the client and `BOOKING_NOTIFICATION_EMAIL`. The form and the server share the rules in `lib/inquiries/schema.ts`.
+
+A day without a time is `YYYY-MM-DD` text, never a `Date`. `lib/dates.ts` works out today in Denver, because the server runs in UTC.
 
 ## Change the database
 

@@ -1,5 +1,6 @@
-import { pgTable, varchar, text, integer, timestamp, boolean, time, date, unique, check, index } from 'drizzle-orm/pg-core';
+import { pgTable, varchar, text, integer, timestamp, boolean, time, date, jsonb, unique, uniqueIndex, check, index } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
+import type { ContactMethod, PreferredDate, PreferredLocation } from '../inquiries/schema';
 import type { GallerySpotKey, PhotoSpotKey } from '../photos/spots';
 import type { ServicePage } from '../services/pages';
 
@@ -71,11 +72,21 @@ export const bookingRequests = pgTable('booking_requests', {
   id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
   name: varchar('name', { length: 255 }).notNull(),
   email: varchar('email', { length: 255 }).notNull(),
-  phone: varchar('phone', { length: 50 }).notNull(),
-  serviceId: integer('service_id').notNull().references(() => bookingServices.id, { onDelete: 'restrict' }),
-  locationId: integer('location_id').references(() => bookingLocations.id, { onDelete: 'restrict' }),
-  requestedDate: date('requested_date').notNull(),
-  requestedTime: time('requested_time').notNull(),
+  phone: varchar('phone', { length: 50 }),
+  contactMethod: varchar('contact_method', { length: 20 }).$type<ContactMethod>(),
+  serviceId: integer('service_id').references(() => bookingServices.id, { onDelete: 'restrict' }), // Empty = "Something else"
+  locationId: integer('location_id').references(() => bookingLocations.id, { onDelete: 'restrict' }), // The final location
+  requestedDate: date('requested_date'), // Only the old booking form fills these two
+  requestedTime: time('requested_time'),
+  preferredDates: jsonb('preferred_dates').$type<PreferredDate[]>(), // Up to three
+  datesFlexible: boolean('dates_flexible').notNull().default(false), // The client has no dates in mind
+  preferredLocations: jsonb('preferred_locations').$type<PreferredLocation[]>(), // Keeps the names, because a location can be renamed or deleted
+  otherLocation: varchar('other_location', { length: 300 }), // The client's own idea
+  instagramHandle: varchar('instagram_handle', { length: 100 }),
+  referralSource: varchar('referral_source', { length: 300 }), // How they heard about Kylie
+  scheduledDate: date('scheduled_date'), // The final date and time, set by the admin
+  scheduledTime: time('scheduled_time'),
+  ipHash: varchar('ip_hash', { length: 64 }), // Only for limiting requests. Never the address itself
   status: varchar('status', { length: 50 }).notNull().default('pending'), // 'pending', 'confirmed', 'cancelled', 'completed'
   notes: text('notes'),
   customLocation: boolean('custom_location').notNull().default(false),
@@ -85,6 +96,9 @@ export const bookingRequests = pgTable('booking_requests', {
 }, (table) => ({
   emailIdx: index('booking_requests_email_idx').on(table.email),
   dateTimeIdx: index('booking_requests_date_time_idx').on(table.requestedDate, table.requestedTime),
+  confirmedTimeUnique: uniqueIndex('booking_requests_confirmed_time_unique')
+    .on(table.scheduledDate, table.scheduledTime)
+    .where(sql`${table.status} = 'confirmed'`),
 }));
 
 // Photos Table, one row for each image file

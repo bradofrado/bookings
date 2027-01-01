@@ -29,6 +29,13 @@
       "when": 1798830171066,
       "tag": "0003_add_service_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798830833970,
+      "tag": "0004_add_inquiries",
+      "breakpoints": true
     }
   ]
 }
