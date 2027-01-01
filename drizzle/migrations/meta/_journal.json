@@ -15,6 +15,13 @@
       "when": 1770780326660,
       "tag": "0001_bizarre_post",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798828698356,
+      "tag": "0002_add_photos",
+      "breakpoints": true
     }
   ]
 }

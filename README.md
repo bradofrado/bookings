@@ -60,7 +60,9 @@ The shared sections of the public pages are in `components/site`. With `pnpm dev
 2. Run `pnpm db:generate` and commit the new files in `drizzle/migrations`.
 3. Run `pnpm db:migrate`. It changes the database that `POSTGRES_URL` points to, so check that first.
 
-Deploys do not run migrations.
+Production deploys on Vercel run `pnpm db:migrate` before they build (`vercel-build` in `package.json`). If a migration fails, the deploy stops and the live site stays as it was. Preview deploys never run migrations, so a pull request cannot change a database before it is merged.
+
+The old version of the site keeps running until the deploy finishes, so a migration must also work with the code that is already live.
 
 ## Checks
 
