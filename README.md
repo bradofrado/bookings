@@ -1,0 +1,64 @@
+# Bookings
+
+The website of Meadow & Co Photography ([comeadow.com](https://www.comeadow.com)): a public page with a booking form, and an admin area at `/ops`. Built with Next.js, Postgres (Drizzle), Supabase sign-in, Resend email and Vercel Blob.
+
+## Set up
+
+You need Node.js 24 (22.12 or a later 22 also works), pnpm 9.15.0 and Docker.
+
+```sh
+pnpm install
+cp .env.example .env.local   # then fill it in, see below
+pnpm compose                 # start Postgres in Docker
+pnpm db:migrate              # create the tables
+pnpm db:seed                 # add services, locations and availability
+pnpm dev                     # http://localhost:3000
+```
+
+Seed only once: a second run fails because the services already exist.
+
+`pnpm compose` uses port 5432. If another Postgres already has that port, stop it first.
+
+## Environment variables
+
+Set these in `.env.local`, which git ignores. The app needs every one except `BLOB_READ_WRITE_TOKEN` to start and build. A made-up value is enough for a service you are not using.
+
+| Variable | What it is for |
+| --- | --- |
+| `POSTGRES_URL` | The database. With `pnpm compose`: `postgres://postgres:password@localhost:5432/app` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Address of the Supabase project that handles sign-in, such as `https://<project>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase key that the browser uses |
+| `SUPABASE_SECRET_KEY` | Supabase key that the server uses. Keep it secret |
+| `RESEND_API_KEY` | Sends email through Resend. With a real key, submitting the booking form sends real email |
+| `RESEND_WEBHOOK_SECRET` | Checks that calls to `/api/events` come from Resend |
+| `BLOB_READ_WRITE_TOKEN` | Uploads photos to Vercel Blob. Only uploads need it |
+
+Vercel sets `VERCEL_PROJECT_PRODUCTION_URL` itself. It is the return address for Google sign-in, and locally the app uses `http://localhost:3000`.
+
+## Change the database
+
+1. Edit `lib/db/schema.ts`.
+2. Run `pnpm db:generate` and commit the new files in `drizzle/migrations`.
+3. Run `pnpm db:migrate`. It changes the database that `POSTGRES_URL` points to, so check that first.
+
+Deploys do not run migrations.
+
+## Checks
+
+CI runs these on every pull request and on every push to `main`:
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test        # pnpm test:watch runs tests again as you edit
+pnpm build
+```
+
+There are two kinds of test:
+
+- **Unit tests**, `*.test.ts`, have no database. Run only these with `pnpm vitest run --project unit`.
+- **Database tests**, `*.db.test.ts`, need Postgres, so run `pnpm compose` first. Each run recreates a database called `bookings_test` and applies the migrations, and each test starts with empty tables. Your `app` database is not touched.
+
+Tests do not read `.env.local`. They use the Postgres from `pnpm compose` unless the shell sets `POSTGRES_URL`, and they refuse to run if that is not on `localhost` or `127.0.0.1`.
+
+No test sends email. `lib/email/send-email.ts` is replaced by `tests/mocks/send-email.ts`, which records each email in `sentEmails`.

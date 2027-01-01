@@ -7,15 +7,17 @@
     "email:dev": "email dev --dir components/email",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "compose": "docker compose -f devops/docker-compose.yml up --build -d",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "dotenv -e .env.local -- tsx lib/db/seed.ts",
-    "db:verify": "dotenv -e .env.local -- tsx scripts/verify-database.ts"
+    "db:seed": "tsx --env-file=.env.local lib/db/seed.ts",
+    "db:verify": "tsx --env-file=.env.local scripts/verify-database.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -90,11 +92,15 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "drizzle-kit": "^0.31.9",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
     "postcss": "^8.5",
     "react-email": "^5.2.8",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.21.0",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "pnpm": {
     "overrides": {
