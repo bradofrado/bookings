@@ -13,7 +13,7 @@ import {
 } from '@/lib/actions/ops.actions';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { getCurrentUser } from '@/lib/actions/auth.actions';
+import { requireAdmin } from '@/lib/auth/admin';
 import { redirect } from 'next/navigation';
 import { listImages } from '@/lib/blob/upload';
 
@@ -23,8 +23,8 @@ export const metadata = {
 };
 
 export default async function OpsPage() {
-  const user = await getCurrentUser();
-  if (user?.user_metadata.role !== 'admin') {
+  const auth = await requireAdmin();
+  if (!auth.success) {
     redirect('/');
   }
 

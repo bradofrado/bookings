@@ -10,10 +10,14 @@ import {
 } from '../db/schema';
 import { eq, asc, desc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
+import { requireAdmin } from '@/lib/auth/admin';
 
 // ─── Services ────────────────────────────────────────────────────────────────
 
 export async function getAllServices() {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const services = await db
       .select()
@@ -35,6 +39,9 @@ export async function createService(data: {
   isActive: boolean;
   displayOrder: number;
 }) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const [service] = await db.insert(bookingServices).values(data).returning();
     revalidatePath('/ops');
@@ -58,6 +65,9 @@ export async function updateService(
     displayOrder?: number;
   }
 ) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const [service] = await db
       .update(bookingServices)
@@ -74,6 +84,9 @@ export async function updateService(
 }
 
 export async function deleteService(id: number) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     await db.delete(bookingServices).where(eq(bookingServices.id, id));
     revalidatePath('/ops');
@@ -91,6 +104,9 @@ export async function deleteService(id: number) {
 export async function reorderServices(
   updates: Array<{ id: number; displayOrder: number }>
 ) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     await db.transaction(async (tx) => {
       for (const { id, displayOrder } of updates) {
@@ -112,6 +128,9 @@ export async function reorderServices(
 // ─── Locations ───────────────────────────────────────────────────────────────
 
 export async function getAllLocations() {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const locations = await db
       .select()
@@ -132,6 +151,9 @@ export async function createLocation(data: {
   isActive: boolean;
   displayOrder: number;
 }) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const [location] = await db.insert(bookingLocations).values(data).returning();
     revalidatePath('/ops');
@@ -154,6 +176,9 @@ export async function updateLocation(
     displayOrder?: number;
   }
 ) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const [location] = await db
       .update(bookingLocations)
@@ -170,6 +195,9 @@ export async function updateLocation(
 }
 
 export async function deleteLocation(id: number) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     await db.delete(bookingLocations).where(eq(bookingLocations.id, id));
     revalidatePath('/ops');
@@ -187,6 +215,9 @@ export async function deleteLocation(id: number) {
 export async function reorderLocations(
   updates: Array<{ id: number; displayOrder: number }>
 ) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     await db.transaction(async (tx) => {
       for (const { id, displayOrder } of updates) {
@@ -208,6 +239,9 @@ export async function reorderLocations(
 // ─── Availability ────────────────────────────────────────────────────────────
 
 export async function getAllAvailability() {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const availability = await db
       .select()
@@ -228,6 +262,9 @@ export async function createAvailability(data: {
   effectiveUntil: string | null;
   isActive: boolean;
 }) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const [slot] = await db.insert(bookingAvailability).values(data).returning();
     revalidatePath('/ops');
@@ -250,6 +287,9 @@ export async function updateAvailability(
     isActive?: boolean;
   }
 ) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const [slot] = await db
       .update(bookingAvailability)
@@ -266,6 +306,9 @@ export async function updateAvailability(
 }
 
 export async function deleteAvailability(id: number) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     await db.delete(bookingAvailability).where(eq(bookingAvailability.id, id));
     revalidatePath('/ops');
@@ -280,6 +323,9 @@ export async function deleteAvailability(id: number) {
 // ─── Availability Exceptions (Blackouts) ─────────────────────────────────────
 
 export async function getAllExceptions() {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const exceptions = await db
       .select()
@@ -300,6 +346,9 @@ export async function createException(data: {
   endTime: string | null;
   reason: string | null;
 }) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const [exception] = await db
       .insert(bookingAvailabilityExceptions)
@@ -325,6 +374,9 @@ export async function updateException(
     reason?: string | null;
   }
 ) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const [exception] = await db
       .update(bookingAvailabilityExceptions)
@@ -341,6 +393,9 @@ export async function updateException(
 }
 
 export async function deleteException(id: number) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     await db
       .delete(bookingAvailabilityExceptions)
@@ -357,6 +412,9 @@ export async function deleteException(id: number) {
 // ─── Bookings ────────────────────────────────────────────────────────────────
 
 export async function getAllBookings() {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const bookings = await db.query.bookingRequests.findMany({
       with: {
@@ -376,6 +434,9 @@ export async function updateBookingStatus(
   id: number,
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
 ) {
+  const auth = await requireAdmin();
+  if (!auth.success) return auth;
+
   try {
     const updateData: {
       status: string;
