@@ -16,6 +16,7 @@ import { ArrowLeft } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/admin';
 import { redirect } from 'next/navigation';
 import { listImages } from '@/lib/blob/upload';
+import { getGalleriesWithPhotos } from '@/lib/photos/queries';
 
 export const metadata = {
   title: 'Operations | Meadow & Co',
@@ -35,6 +36,7 @@ export default async function OpsPage() {
     exceptionsResult,
     bookingsResult,
     uploadedImages,
+    galleriesWithPhotos,
   ] = await Promise.all([
     getAllServices(),
     getAllLocations(),
@@ -42,6 +44,7 @@ export default async function OpsPage() {
     getAllExceptions(),
     getAllBookings(),
     listImages(),
+    getGalleriesWithPhotos(),
   ]);
 
   return (
@@ -113,6 +116,7 @@ export default async function OpsPage() {
               initialServices={
                 servicesResult.success ? servicesResult.data : []
               }
+              galleriesWithPhotos={galleriesWithPhotos}
             />
           </TabsContent>
 
