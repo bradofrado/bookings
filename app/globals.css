@@ -29,7 +29,7 @@
     --secondary: 31.4 34.4% 86.9%; /* Warm sand */
     --secondary-foreground: 0 0% 22.7%; /* Soft charcoal */
     --muted: 31.4 34.4% 86.9%; /* Warm sand */
-    --muted-foreground: 30 20% 60%; /* Darker taupe for better readability */
+    --muted-foreground: 30 20% 36%; /* Dark taupe, at least 4.5:1 on ivory, sand and white */
     --accent: 188 15.7% 45.1%; /* Brand teal */
     --accent-foreground: 37.5 50% 96.5%; /* Creamy ivory */
     --destructive: 0 84.2% 60.2%;
@@ -60,5 +60,16 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* On the body, because dialogs and menus render outside the page's own markup. */
+  body:has([data-ops]) {
+    --font-site: var(--font-ops);
+  }
+}
+
+@layer components {
+  /* Headings are typed in sentence case and shown in wide-spaced capitals. */
+  .site-heading {
+    @apply break-words font-normal uppercase leading-snug tracking-[0.12em] md:tracking-[0.18em];
   }
 }

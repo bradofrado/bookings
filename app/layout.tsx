@@ -1,14 +1,23 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Playfair_Display, Inter } from 'next/font/google';
+import { Inter, Spectral } from 'next/font/google';
 
 import './globals.css';
 
-const playfair = Playfair_Display({
+// The font of the whole public site. To change it, change only this.
+const siteFont = Spectral({
   subsets: ['latin'],
-  variable: '--font-serif',
+  weight: ['400', '500'],
+  display: 'swap',
+  variable: '--font-site',
 });
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+// Only /ops uses this (see globals.css), so other pages do not preload it.
+const opsFont = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-ops',
+});
 
 export const metadata: Metadata = {
   title: 'Meadow & Co Photography',
@@ -24,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${playfair.variable} ${inter.variable} font-sans antialiased`}
+        className={`${siteFont.variable} ${opsFont.variable} font-sans antialiased`}
       >
         {children}
       </body>
