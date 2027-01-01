@@ -3,6 +3,7 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { photoPlacements, photos } from '@/lib/db/schema';
 import {
+  gallerySpots,
   photoSpots,
   type GallerySpotKey,
   type PhotoSpotKey,
@@ -57,6 +58,13 @@ export async function getPhotosForSpots<K extends PhotoSpotKey>(
     result[key] = kind === 'single' ? (found[0] ?? defaultPhoto) : found;
   }
   return result as PhotosBySpot<K>;
+}
+
+/** The galleries that have a visible photo. Empty when the database fails. */
+export async function getGalleriesWithPhotos(): Promise<GallerySpotKey[]> {
+  const galleries = gallerySpots.map(({ key }) => key);
+  const placed = await getPhotosForSpots(galleries);
+  return galleries.filter((key) => placed[key].length > 0);
 }
 
 async function loadVisiblePhotos(spots: readonly PhotoSpotKey[]) {

@@ -52,3 +52,9 @@ export type PhotoSpot = (typeof photoSpots)[number];
 export type PhotoSpotKey = PhotoSpot['key'];
 export type SingleSpotKey = Extract<PhotoSpot, { kind: 'single' }>['key'];
 export type GallerySpotKey = Extract<PhotoSpot, { kind: 'gallery' }>['key'];
+
+export const gallerySpots = photoSpots.filter((spot) => spot.kind === 'gallery');
+
+export function isGallerySpotKey(key: unknown): key is GallerySpotKey {
+  return gallerySpots.some((spot) => spot.key === key);
+}
