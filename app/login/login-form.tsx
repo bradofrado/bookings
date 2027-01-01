@@ -45,7 +45,7 @@ export function LoginForm({ initialError = null }: { initialError?: string | nul
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-brand-ivory px-4">
+    <div className="flex min-h-screen items-center justify-center bg-brand-ivory px-4 pb-8 pt-24">
       <Card className="w-full max-w-md border-brand-taupe/40">
         <CardHeader className="space-y-1">
           <h1 className="text-center font-serif text-3xl text-foreground">
