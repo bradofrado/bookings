@@ -62,7 +62,9 @@ The shared sections of the public pages are in `components/site`. With `pnpm dev
 
 The files are in Vercel Blob. The `photos` table records them, and `photo_placements` records where each one appears. `lib/photos/spots.ts` lists the places.
 
-The browser uploads an original to `uploads/` through `/api/upload`. Then `createPhoto` in `lib/actions/photo.actions.ts` resizes it, removes the camera data, saves the result in `images/site/` and deletes the original.
+Admins change them in the Photos tab of `/ops`.
+
+The browser uploads an original to `uploads/` through `/api/upload`. Then `createPhoto` in `lib/actions/photo.actions.ts` resizes it, removes the camera data, saves the result in `images/site/` and deletes the original. An original that is uploaded but never saved is deleted by `discardUpload`. If the admin closes the page instead, it stays in `uploads/`.
 
 ## Change the database
 

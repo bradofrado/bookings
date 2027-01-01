@@ -3,6 +3,7 @@ import { ServicesManager } from '@/components/ops/services-manager';
 import { LocationsManager } from '@/components/ops/locations-manager';
 import { AvailabilityManager } from '@/components/ops/availability-manager';
 import { ExceptionsManager } from '@/components/ops/exceptions-manager';
+import { PhotosManager } from '@/components/ops/photos/photos-manager';
 import { BookingsManager } from '@/components/ops/bookings-manager';
 import {
   getAllServices,
@@ -11,6 +12,7 @@ import {
   getAllExceptions,
   getAllBookings,
 } from '@/lib/actions/ops.actions';
+import { listPhotos } from '@/lib/actions/photo.actions';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/admin';
@@ -37,6 +39,7 @@ export default async function OpsPage() {
     bookingsResult,
     uploadedImages,
     galleriesWithPhotos,
+    photosResult,
   ] = await Promise.all([
     getAllServices(),
     getAllLocations(),
@@ -45,6 +48,7 @@ export default async function OpsPage() {
     getAllBookings(),
     listImages(),
     getGalleriesWithPhotos(),
+    listPhotos(),
   ]);
 
   return (
@@ -62,7 +66,7 @@ export default async function OpsPage() {
           <div>
             <h1 className="font-serif text-xl text-foreground">Operations</h1>
             <p className="text-xs text-muted-foreground">
-              Manage services, locations, and scheduling
+              Manage services, photos, locations, and scheduling
             </p>
           </div>
         </div>
@@ -70,7 +74,7 @@ export default async function OpsPage() {
 
       <main className="mx-auto max-w-6xl px-6 py-8">
         <Tabs defaultValue="bookings" className="w-full">
-          <TabsList className="mb-8 w-full justify-start gap-1 bg-secondary/50 p-1">
+          <TabsList className="mb-8 h-auto w-full flex-wrap justify-start gap-1 bg-secondary/50 p-1">
             <TabsTrigger
               value="bookings"
               className="text-xs font-medium uppercase tracking-wider"
@@ -82,6 +86,12 @@ export default async function OpsPage() {
               className="text-xs font-medium uppercase tracking-wider"
             >
               Services
+            </TabsTrigger>
+            <TabsTrigger
+              value="photos"
+              className="text-xs font-medium uppercase tracking-wider"
+            >
+              Photos
             </TabsTrigger>
             <TabsTrigger
               value="locations"
@@ -118,6 +128,19 @@ export default async function OpsPage() {
               }
               galleriesWithPhotos={galleriesWithPhotos}
             />
+          </TabsContent>
+
+          <TabsContent value="photos">
+            {photosResult.success ? (
+              <PhotosManager
+                photos={photosResult.data}
+                services={servicesResult.success ? servicesResult.data : []}
+              />
+            ) : (
+              <p role="alert" className="text-sm text-red-700">
+                {photosResult.error}. Reload the page to try again.
+              </p>
+            )}
           </TabsContent>
 
           <TabsContent value="locations">
