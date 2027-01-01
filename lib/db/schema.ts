@@ -1,5 +1,6 @@
 import { pgTable, varchar, text, integer, timestamp, boolean, time, date, unique, check, index } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
+import type { PhotoSpotKey } from '../photos/spots';
 
 // Booking Services Table
 export const bookingServices = pgTable('booking_services', {
@@ -83,6 +84,36 @@ export const bookingRequests = pgTable('booking_requests', {
   dateTimeIdx: index('booking_requests_date_time_idx').on(table.requestedDate, table.requestedTime),
 }));
 
+// Photos Table, one row for each image file
+export const photos = pgTable('photos', {
+  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  url: varchar('url', { length: 500 }).notNull().unique(),
+  pathname: varchar('pathname', { length: 500 }).notNull(), // Path in Vercel Blob, needed to delete the file
+  alt: varchar('alt', { length: 300 }).notNull(), // Describes the photo
+  width: integer('width').notNull(), // Pixels
+  height: integer('height').notNull(), // Pixels
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+}, (table) => ({
+  widthPositive: check('photos_width_positive', sql`${table.width} > 0`),
+  heightPositive: check('photos_height_positive', sql`${table.height} > 0`),
+}));
+
+// Photo Placements Table, one row for each place that a photo appears
+export const photoPlacements = pgTable('photo_placements', {
+  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  spot: varchar('spot', { length: 100 }).$type<PhotoSpotKey>().notNull(), // A key from lib/photos/spots.ts
+  photoId: integer('photo_id').notNull().references(() => photos.id, { onDelete: 'restrict' }),
+  displayOrder: integer('display_order').notNull().default(0),
+  isVisible: boolean('is_visible').notNull().default(true),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+}, (table) => ({
+  // photo_id comes first, so this also finds every spot that uses a photo.
+  uniquePhotoSpot: unique('photo_placements_photo_spot_unique').on(table.photoId, table.spot),
+  spotOrderIdx: index('photo_placements_spot_order_idx').on(table.spot, table.displayOrder),
+}));
+
 // Relations
 export const bookingServicesRelations = relations(bookingServices, ({ many }) => ({
   bookingRequests: many(bookingRequests),
@@ -100,5 +131,16 @@ export const bookingRequestsRelations = relations(bookingRequests, ({ one }) => 
   location: one(bookingLocations, {
     fields: [bookingRequests.locationId],
     references: [bookingLocations.id],
+  }),
+}));
+
+export const photosRelations = relations(photos, ({ many }) => ({
+  placements: many(photoPlacements),
+}));
+
+export const photoPlacementsRelations = relations(photoPlacements, ({ one }) => ({
+  photo: one(photos, {
+    fields: [photoPlacements.photoId],
+    references: [photos.id],
   }),
 }));

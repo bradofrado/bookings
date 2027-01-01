@@ -27,6 +27,15 @@ This project uses PostgreSQL with Drizzle ORM to persist booking requests and ma
    - Foreign keys to services and locations with RESTRICT delete
    - Status values: pending, confirmed, cancelled, completed
 
+6. **photos** - Image files for the public site, stored in Vercel Blob
+   - Fields: id, url, pathname, alt, width, height, timestamps
+
+7. **photo_placements** - Where each photo appears
+   - Fields: id, spot, photoId (FK), displayOrder, isVisible, timestamps
+   - `spot` is a key from `lib/photos/spots.ts`
+   - A photo appears at most once in each spot, and cannot be deleted while it is placed (RESTRICT delete)
+   - Read them with `lib/photos/queries.ts`
+
 ## Setup
 
 ### Prerequisites
@@ -213,7 +222,7 @@ The database structure supports these features without schema changes:
 lib/
 ├── db/
 │   ├── index.ts          # Database connection
-│   ├── schema.ts         # Drizzle schema (5 tables)
+│   ├── schema.ts         # Drizzle schema (7 tables)
 │   ├── migrate.ts        # Migration runner
 │   └── seed.ts           # Seed script
 ├── actions/
