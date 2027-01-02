@@ -9,6 +9,7 @@ import { ButtonLink } from '@/components/site/button-link';
 import { CtaBanner } from '@/components/site/cta-banner';
 import { IntroPanel } from '@/components/site/intro-panel';
 import { LinkRow } from '@/components/site/link-row';
+import { LinkTiles } from '@/components/site/link-tiles';
 import { PageBanner } from '@/components/site/page-banner';
 import { PhotoBanner } from '@/components/site/photo-banner';
 import { PhotoGrid } from '@/components/site/photo-grid';
@@ -146,6 +147,25 @@ export function SectionSamples() {
       </Sample>
       <Sample name="PhotoTiles, empty list (shows nothing)">
         <PhotoTiles photos={[]} />
+      </Sample>
+
+      <Sample name="LinkTiles">
+        <LinkTiles
+          tiles={[
+            { href: '#first', label: 'First', photo: portrait },
+            { href: '#second', label: 'Second', photo: family },
+            { href: '#third', label: 'Third', photo: couple },
+          ]}
+        />
+      </Sample>
+      <Sample name="LinkTiles, white photos">
+        <LinkTiles
+          tiles={[
+            { href: '#first', label: 'First', photo: white },
+            { href: '#second', label: 'Second', photo: white },
+            { href: '#third', label: 'Third', photo: white },
+          ]}
+        />
       </Sample>
 
       <Sample name="TestimonialCards">
