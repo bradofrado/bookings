@@ -8,6 +8,7 @@ import { getAvailableSlots } from '@/lib/actions/booking.actions';
 import { formatDateText } from '@/lib/dates';
 import { db } from '@/lib/db';
 import { bookingLocations, bookingRequests } from '@/lib/db/schema';
+import { describeError } from '@/lib/describe-error';
 import { BOOKING_NOTIFICATION_EMAIL } from '@/lib/email/booking-notification-email';
 import { sendEmail } from '@/lib/email/send-email';
 import { getIpHash } from '@/lib/inquiries/ip-hash';
@@ -37,16 +38,6 @@ const fail = (error: string, fieldErrors: InquiryFieldErrors = {}) =>
 
 const failFields = (fieldErrors: InquiryFieldErrors) =>
   fail('Please check the marked fields.', fieldErrors);
-
-/**
- * Names an error without its message, because the message of a failed query
- * holds everything that the client typed.
- */
-function describeError(error: unknown): string {
-  const cause = error instanceof Error && error.cause ? error.cause : error;
-  const { name, code } = (cause ?? {}) as { name?: string; code?: string };
-  return [name ?? 'Unknown error', code].filter(Boolean).join(' ');
-}
 
 /** The first problem with the dates, or undefined when all have working hours. */
 async function checkDates(dates: PreferredDate[]): Promise<string | undefined> {

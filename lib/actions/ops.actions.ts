@@ -435,46 +435,11 @@ export async function getAllBookings() {
         service: true,
         location: true,
       },
-      orderBy: desc(bookingRequests.createdAt),
+      orderBy: [desc(bookingRequests.createdAt), desc(bookingRequests.id)],
     });
     return { success: true as const, data: bookings };
   } catch (error) {
     console.error('Failed to fetch bookings:', error);
     return { success: false as const, error: 'Failed to load bookings' };
-  }
-}
-
-export async function updateBookingStatus(
-  id: number,
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
-) {
-  const auth = await requireAdmin();
-  if (!auth.success) return auth;
-
-  try {
-    const updateData: {
-      status: string;
-      updatedAt: Date;
-      confirmedAt?: Date;
-    } = {
-      status,
-      updatedAt: new Date(),
-    };
-
-    if (status === 'confirmed') {
-      updateData.confirmedAt = new Date();
-    }
-
-    const [booking] = await db
-      .update(bookingRequests)
-      .set(updateData)
-      .where(eq(bookingRequests.id, id))
-      .returning();
-
-    revalidatePath('/ops');
-    return { success: true as const, data: booking };
-  } catch (error) {
-    console.error('Failed to update booking status:', error);
-    return { success: false as const, error: 'Failed to update booking status' };
   }
 }

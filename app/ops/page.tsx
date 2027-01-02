@@ -118,6 +118,12 @@ export default async function OpsPage() {
               initialBookings={
                 bookingsResult.success ? bookingsResult.data : []
               }
+              options={{
+                services: servicesResult.success ? servicesResult.data : [],
+                locations: locationsResult.success ? locationsResult.data : [],
+                availability: availabilityResult.success ? availabilityResult.data : [],
+                exceptions: exceptionsResult.success ? exceptionsResult.data : [],
+              }}
             />
           </TabsContent>
 

@@ -40,3 +40,29 @@ export function formatDateText(dateText: string): string {
     day: 'numeric',
   });
 }
+
+/** Such as "Jan 15, 2030", for lists. */
+export function formatShortDateText(dateText: string): string {
+  return new Date(`${dateText}T00:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+/** Turns "17:00:00" or "17:00" into "5:00 PM". */
+export function formatTimeText(timeText: string): string {
+  const [hours, minutes] = timeText.split(':');
+  const hour = Number(hours);
+  return `${hour % 12 || 12}:${minutes} ${hour >= 12 ? 'PM' : 'AM'}`;
+}
+
+/** A moment, such as when a request arrived, as the clock in Denver showed it. */
+export function formatMoment(moment: Date): string {
+  return moment.toLocaleString('en-US', {
+    timeZone: 'America/Denver',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+}

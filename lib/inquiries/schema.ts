@@ -12,6 +12,13 @@ export type ContactMethod = (typeof contactMethods)[number];
 export const timesOfDay = ['morning', 'evening', 'flexible'] as const;
 export type TimeOfDay = (typeof timesOfDay)[number];
 
+/** As they read after a date. */
+export const timeOfDayLabels: Record<TimeOfDay, string> = {
+  morning: 'morning',
+  evening: 'evening',
+  flexible: 'any time of day',
+};
+
 /** What `booking_requests.preferred_dates` holds. */
 export interface PreferredDate {
   /** `YYYY-MM-DD` */
@@ -31,7 +38,7 @@ export const SOMETHING_ELSE = 'something-else';
 export const MAX_PREFERRED_DATES = 3;
 
 /** One line of text. Line breaks become spaces, because names go in subjects. */
-const line = (max: number) =>
+export const line = (max: number) =>
   z
     .string()
     .transform((text) => text.replace(/\s+/g, ' ').trim())

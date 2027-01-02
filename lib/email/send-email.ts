@@ -13,6 +13,8 @@ interface EmailRequest {
   subject: string;
   /** Who gets the answer when someone replies. */
   replyTo?: string;
+  /** Resend delivers only one of the emails with the same key, for 24 hours. */
+  idempotencyKey?: string;
   html?: string;
   react?: ReactElement;
 }
@@ -30,11 +32,14 @@ export async function sendEmail(request: EmailRequest) {
     throw new Error('Either html or react must be provided');
   }
 
-  return resend.emails.send({
-    from: 'Meadow & Co <info@comeadow.com>',
-    to: request.to,
-    replyTo: request.replyTo,
-    subject: request.subject,
-    html: htmlContent,
-  });
+  return resend.emails.send(
+    {
+      from: 'Meadow & Co <info@comeadow.com>',
+      to: request.to,
+      replyTo: request.replyTo,
+      subject: request.subject,
+      html: htmlContent,
+    },
+    { idempotencyKey: request.idempotencyKey }
+  );
 }
