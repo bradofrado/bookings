@@ -1,3 +1,4 @@
+import { describeError } from '@/lib/describe-error'
 import { getSafePath } from '@/lib/safe-path'
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.exchangeCodeForSession(code)
 
   if (error) {
-    console.error('Sign-in code exchange failed:', error.message)
+    console.error('Sign-in code exchange failed:', describeError(error))
     return NextResponse.redirect(failedUrl)
   }
 

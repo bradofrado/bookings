@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/admin';
 import { db } from '@/lib/db';
 import { photoPlacements, photos } from '@/lib/db/schema';
+import { describeError } from '@/lib/describe-error';
 import {
   cleanUpFiles,
   deleteFile,
@@ -59,7 +60,7 @@ export async function listPhotos() {
     });
     return { success: true as const, data };
   } catch (error) {
-    console.error('Failed to fetch photos:', error);
+    console.error('Failed to fetch photos:', describeError(error));
     return { success: false as const, error: 'Failed to load photos' };
   }
 }
@@ -291,7 +292,7 @@ async function save<T>(failure: string, change: () => Promise<T>) {
     if (error instanceof PhotoError) {
       return { success: false as const, error: error.message };
     }
-    console.error(`${failure}:`, error);
+    console.error(`${failure}:`, describeError(error));
     return { success: false as const, error: failure };
   }
   revalidatePath('/', 'layout');

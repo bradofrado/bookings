@@ -74,7 +74,7 @@ export async function getActiveServices(): Promise<
 
     return { success: true, data: services };
   } catch (error) {
-    console.error('Failed to fetch services:', error);
+    console.error('Failed to fetch services:', describeError(error));
     return { success: false, error: 'Failed to load services' };
   }
 }
@@ -93,7 +93,7 @@ export async function getActiveLocations(): Promise<
 
     return { success: true, data: locations };
   } catch (error) {
-    console.error('Failed to fetch locations:', error);
+    console.error('Failed to fetch locations:', describeError(error));
     return { success: false, error: 'Failed to load locations' };
   }
 }
@@ -201,7 +201,7 @@ export async function createBookingRequest(formData: {
 
     return { success: true, data: { id: booking.id } };
   } catch (error) {
-    console.error('Failed to create booking:', error);
+    console.error('Failed to create booking:', describeError(error));
     return {
       success: false,
       error: 'Failed to submit booking request. Please try again.',
@@ -233,7 +233,7 @@ export async function getAvailableSlots(date: Date | string): Promise<
     if (!hours) throw new Error('Not a date');
     return { success: true, data: hours };
   } catch (error) {
-    console.error('Failed to fetch available slots:', error);
+    console.error('Failed to fetch available slots:', describeError(error));
     return {
       success: false,
       error: 'Failed to load available time slots',
@@ -329,7 +329,7 @@ export async function getFormattedTimeSlots(
       },
     };
   } catch (error) {
-    console.error('Failed to generate formatted time slots:', error);
+    console.error('Failed to generate formatted time slots:', describeError(error));
     return {
       success: false,
       error: 'Failed to load time slots',
@@ -407,7 +407,7 @@ export async function getAvailableTimeSlotsForBooking(
       },
     };
   } catch (error) {
-    console.error('Failed to get available time slots for booking:', error);
+    console.error('Failed to get available time slots for booking:', describeError(error));
     return {
       success: false,
       error: 'Failed to load available time slots',

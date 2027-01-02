@@ -96,6 +96,26 @@ The calendar asks `getAvailableDays` in `lib/actions/booking.actions.ts` for the
 
 After sending, people land on `/contact/thank-you`, which has an address of its own so that visits to it can be counted.
 
+## Visitor counts
+
+Vercel Web Analytics and Speed Insights run on the live site only, from `components/visitor-counts.tsx`. The numbers that matter are the visits to `/contact` and `/contact/thank-you`. `lib/analytics/clean-event.ts` leaves out `/ops`, `/login`, `/signup` and `/auth`, and removes everything after the `?` except `service`.
+
+## Error log
+
+`instrumentation.ts` writes one line of JSON to the server log for each request that fails:
+
+```json
+{"event":"request-failed","id":"1234567","route":"/contact","method":"GET","type":"render","error":"PostgresError 23505","stack":["at …"]}
+```
+
+In Vercel, search the logs for `request-failed`. When a page fails, `id` is the digest that the visitor sees.
+
+Never log a whole error or its message, because a failed query holds everything that the client typed. Use `describeError` from `lib/describe-error.ts`. In production, `console.error` also shortens any error that it is given, which covers the copies that Next.js prints itself.
+
+## Privacy page
+
+The words of `/privacy` are in `content/privacy.ts`. Change them in the same pull request as anything that collects, stores or shares personal details. A test fails when `booking_requests` gets a column that the page does not cover.
+
 ## Booking requests
 
 Contact form messages and the old booking form both fill `booking_requests`, which `/ops` shows. `createInquiry` in `lib/actions/inquiry.actions.ts` saves a contact form message, then emails the client and `BOOKING_NOTIFICATION_EMAIL`. The form and the server share the rules in `lib/inquiries/schema.ts`.
