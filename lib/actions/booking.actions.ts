@@ -8,7 +8,7 @@ import {
   bookingAvailability,
   bookingAvailabilityExceptions,
 } from '../db/schema';
-import { eq, and, lte, gte, or, isNull } from 'drizzle-orm';
+import { eq, and, lte, gte, or, isNull, sql } from 'drizzle-orm';
 import { sendEmail } from '../email/send-email';
 import { format } from 'date-fns';
 import { BOOKING_NOTIFICATION_EMAIL } from '../email/booking-notification-email';
@@ -440,26 +440,28 @@ export async function getAvailableTimeSlotsForBooking(
     // Format date for database query (YYYY-MM-DD)
     const dateStr = format(date, 'yyyy-MM-dd');
 
-    // Get all confirmed or pending bookings for this date
+    // A confirmed session takes its final time. Only bookings that were
+    // confirmed before a time could be set have just the requested one.
+    const finalDate = sql`coalesce(${bookingRequests.scheduledDate}, ${bookingRequests.requestedDate})`;
     const existingBookings = await db
       .select({
+        status: bookingRequests.status,
         requestedTime: bookingRequests.requestedTime,
+        scheduledTime: bookingRequests.scheduledTime,
       })
       .from(bookingRequests)
       .where(
-        and(
-          eq(bookingRequests.requestedDate, dateStr),
-          or(
-            eq(bookingRequests.status, 'confirmed'),
-            eq(bookingRequests.status, 'pending')
-          )
+        or(
+          and(eq(bookingRequests.status, 'pending'), eq(bookingRequests.requestedDate, dateStr)),
+          and(eq(bookingRequests.status, 'confirmed'), eq(finalDate, dateStr))
         )
       );
 
     // Convert booked times to "9:00 AM" format
-    const bookedTimes = existingBookings.flatMap(({ requestedTime }) =>
-      requestedTime ? [formatTimeSlot(requestedTime)] : []
-    );
+    const bookedTimes = existingBookings.flatMap(({ status, requestedTime, scheduledTime }) => {
+      const time = status === 'confirmed' ? (scheduledTime ?? requestedTime) : requestedTime;
+      return time ? [formatTimeSlot(time)] : [];
+    });
 
     // Filter out booked times
     const availableSlots = slotsResult.data.timeSlots.filter(
