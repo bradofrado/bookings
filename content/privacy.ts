@@ -39,7 +39,7 @@ export const privacy: {
       title: 'Why I ask for it',
       paragraphs: [
         'I use it to answer you and to plan your session. If we agree on a session, its date, time and place are saved with your request.',
-        'The booking form on the home page asks for your name, email address, phone number, session, date, time, place and notes, for the same reason.',
+        'An earlier booking form on this site asked for your name, email address, phone number, session, date, time, place and notes, for the same reason.',
         'The contact form also saves a code made from your network (IP) address, but not the address itself. It limits how many messages can be sent from one place, which keeps out spam.',
       ],
     },
