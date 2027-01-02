@@ -393,6 +393,16 @@ export function ContactForm({
         <p role="status" className="sr-only">
           {sending ? 'Sending your message' : ''}
         </p>
+        <p className="mt-4 text-center">
+          {/* In a new tab, because leaving the page would empty the form. */}
+          <a
+            href="/privacy"
+            target="_blank"
+            className={cn('underline underline-offset-4', focusRing)}
+          >
+            How I handle your details<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
       </div>
     </form>
   );

@@ -60,6 +60,7 @@ describe('with no live pages', () => {
       '/#services',
       '/#gallery',
       '/login',
+      '/privacy',
       ...contactHrefs,
     ]);
   });
@@ -75,6 +76,7 @@ describe('with live pages', () => {
       '/couples',
       '/about',
       '/login',
+      '/privacy',
       ...contactHrefs,
     ]);
   });

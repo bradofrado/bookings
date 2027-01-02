@@ -25,6 +25,9 @@ export function SiteFooter() {
             <li>
               <NavLink href="/login" label="Client login" />
             </li>
+            <li>
+              <NavLink href="/privacy" label="Privacy" />
+            </li>
           </ul>
         </nav>
         <ul role="list" className={rowStyle}>

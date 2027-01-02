@@ -57,6 +57,13 @@ const send = (visitor: Visitor) => visitor.click(screen.getByRole('button', { na
 const description = (element: Element) =>
   document.getElementById(element.getAttribute('aria-describedby') ?? '')?.textContent;
 
+it('links to the privacy page in a new tab, so that nothing typed is lost', () => {
+  open();
+  const link = screen.getByRole('link', { name: /How I handle your details/ });
+  expect(link.getAttribute('href')).toBe('/privacy');
+  expect(link.getAttribute('target')).toBe('_blank');
+});
+
 /** Fills in everything that is required. */
 async function fillIn(visitor: Visitor, skip: 'service' | 'dates' | null = null) {
   await visitor.type(field(/First and last name/), 'Ana Client');
