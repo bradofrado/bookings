@@ -13,7 +13,7 @@ interface Hours {
 
 /**
  * Why a session at this time would be unusual, or undefined when it would not.
- * Hours come from the same rules as `getAvailableSlots`, but a blackout for part
+ * Hours come from the same rules as `getHoursByDay`, but a blackout for part
  * of a day only matters here when the session starts in it.
  */
 export function getTimeWarning(

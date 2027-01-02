@@ -25,6 +25,29 @@ export function isDateText(text: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
 }
 
+/** Whether the text is a month, as `YYYY-MM`. */
+export function isMonthText(text: string): boolean {
+  return isDateText(`${text}-01`);
+}
+
+/** Every day from `first` to `last`, both included. */
+export function getDaysBetween(first: string, last: string): string[] {
+  const days: string[] = [];
+  const day = new Date(`${first}T00:00:00Z`);
+  const end = new Date(`${last}T00:00:00Z`);
+  for (; day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
+    days.push(day.toISOString().slice(0, 10));
+  }
+  return days;
+}
+
+/** The last day of a `YYYY-MM` month. */
+export function getLastDayOfMonth(month: string): string {
+  const day = new Date(`${month}-01T00:00:00Z`);
+  day.setUTCMonth(day.getUTCMonth() + 1, 0);
+  return day.toISOString().slice(0, 10);
+}
+
 /** 0 = Sunday, 6 = Saturday. */
 export function getDayOfWeek(dateText: string): number {
   return new Date(`${dateText}T00:00:00Z`).getUTCDay();

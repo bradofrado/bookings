@@ -82,6 +82,14 @@ It uses the database and Blob store that `.env.local` points to, unless the shel
 
 The files have fixed names in `images/site/import/`. Do not import into two databases that share one Blob store: deleting a photo in one would break it in the other.
 
+## Contact page
+
+People book at `/contact`. `?service=couple` chooses a service in the form, by its `value`. `lib/inquiries/form-options.ts` loads what the form offers, and the form still works when one of the lists cannot be loaded.
+
+The calendar asks `getAvailableDays` in `lib/actions/booking.actions.ts` for the open days, a month at a time. It and `createInquiry` both use the hours from `lib/bookings/hours.ts`, so the calendar never offers a day that is refused later.
+
+After sending, people land on `/contact/thank-you`, which has an address of its own so that visits to it can be counted.
+
 ## Booking requests
 
 Contact form messages and the old booking form both fill `booking_requests`, which `/ops` shows. `createInquiry` in `lib/actions/inquiry.actions.ts` saves a contact form message, then emails the client and `BOOKING_NOTIFICATION_EMAIL`. The form and the server share the rules in `lib/inquiries/schema.ts`.
@@ -123,7 +131,7 @@ pnpm build
 
 There are two kinds of test:
 
-- **Unit tests**, `*.test.ts`, have no database. Run only these with `pnpm vitest run --project unit`.
+- **Unit tests**, `*.test.ts`, have no database. Run only these with `pnpm vitest run --project unit`. One that needs a browser starts with `// @vitest-environment jsdom`.
 - **Database tests**, `*.db.test.ts`, need Postgres, so run `pnpm compose` first. Each run recreates a database called `bookings_test` and applies the migrations, and each test starts with empty tables. Your `app` database is not touched.
 
 Tests do not read `.env.local`. They use the Postgres from `pnpm compose` unless the shell sets `POSTGRES_URL`, and they refuse to run if that is not on `localhost` or `127.0.0.1`.
