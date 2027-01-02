@@ -10,15 +10,18 @@ export function SplitRow({
   text,
   price,
   link,
+  children,
   flip = false,
   headingLevel: Heading = 'h2',
 }: {
   photo: SitePhoto;
   title: string;
-  text: string;
+  text?: string;
   /** Already formatted, such as "From $150". */
   price?: string;
-  link: SiteLink;
+  link?: SiteLink;
+  /** Anything else for the panel, such as a list of prices. */
+  children?: React.ReactNode;
   /** Puts the photo on the right. Phones always show it first. */
   flip?: boolean;
   /** Use h3 when the row sits under a SectionHeading. */
@@ -43,21 +46,26 @@ export function SplitRow({
           <Heading className="site-heading max-w-full text-2xl text-foreground md:text-3xl">
             {title}
           </Heading>
-          <p className="mt-5 max-w-full break-words leading-relaxed text-foreground">
-            {text}
-          </p>
+          {text ? (
+            <p className="mt-5 max-w-full break-words leading-relaxed text-foreground">
+              {text}
+            </p>
+          ) : null}
           {price ? (
             <p className="mt-5 text-lg text-muted-foreground">{price}</p>
           ) : null}
-          <Link
-            href={link.href}
-            className={cn(
-              'mt-8 border-b border-brand-charcoal pb-1 text-sm font-medium uppercase tracking-[0.2em] text-foreground transition-colors hover:text-muted-foreground',
-              focusRing
-            )}
-          >
-            {link.label}
-          </Link>
+          {children}
+          {link ? (
+            <Link
+              href={link.href}
+              className={cn(
+                'mt-8 border-b border-brand-charcoal pb-1 text-sm font-medium uppercase tracking-[0.2em] text-foreground transition-colors hover:text-muted-foreground',
+                focusRing
+              )}
+            >
+              {link.label}
+            </Link>
+          ) : null}
         </div>
       </div>
     </div>

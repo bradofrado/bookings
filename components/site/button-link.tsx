@@ -6,8 +6,13 @@ import type { SiteLink } from './types';
 export function ButtonLink({
   href,
   label,
+  hiddenLabel,
   className,
-}: SiteLink & { className?: string }) {
+}: SiteLink & {
+  /** Read aloud after the label, to tell apart links that look the same. */
+  hiddenLabel?: string;
+  className?: string;
+}) {
   return (
     <Link
       href={href}
@@ -18,6 +23,7 @@ export function ButtonLink({
       )}
     >
       {label}
+      {hiddenLabel ? <span className="sr-only"> {hiddenLabel}</span> : null}
     </Link>
   );
 }
