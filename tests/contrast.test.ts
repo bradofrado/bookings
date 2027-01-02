@@ -41,16 +41,21 @@ describe('text contrast', () => {
     }
   );
 
-  it.each(['tinted-photo', 'link-tiles'])(
+  // The hero only has large text, which needs less contrast.
+  it.each([
+    ['tinted-photo', 4.5],
+    ['link-tiles', 4.5],
+    ['hero', 3],
+  ])(
     'ivory text is readable on a white photo under the tint of %s',
-    (file) => {
+    (file, enough) => {
       const source = readFileSync(
         new URL(`../components/site/${file}.tsx`, import.meta.url),
         'utf8'
       );
       const tint = Number(source.match(/(?:bg|from)-black\/(\d+)/)?.[1]) / 100;
       const whiteUnderTint: Rgb = [1 - tint, 1 - tint, 1 - tint];
-      expect(contrast(token('brand-ivory'), whiteUnderTint)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token('brand-ivory'), whiteUnderTint)).toBeGreaterThanOrEqual(enough);
     }
   );
 });
