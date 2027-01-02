@@ -25,7 +25,7 @@ export const site: Site = {
   shortName: 'Meadow & Co',
   email: 'hello@comeadow.com',
   phone: { label: '(801) 671-9331', href: 'tel:+18016719331' },
-  bookHref: '/#booking',
+  bookHref: '/contact',
   socialLinks: [],
   menu: [
     { label: 'Portfolio', path: '/portfolio', live: false },

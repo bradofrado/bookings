@@ -82,7 +82,7 @@ export const inquirySchema = z
       context.addIssue({ code: 'custom', path: [field], message });
 
     if (inquiry.contactMethod === 'text' && !inquiry.phone) {
-      addError('phone', 'Please enter a phone number, so that we can text you.');
+      addError('phone', 'Please enter a phone number, so that I can text you.');
     }
 
     if (inquiry.locationIds.length === 0 && !inquiry.otherLocation) {
