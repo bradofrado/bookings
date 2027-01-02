@@ -152,15 +152,7 @@ await db.insert(bookingServices).values({
 
 ### Update Booking Status
 
-```typescript
-import { db } from './lib/db';
-import { bookingRequests } from './lib/db/schema';
-import { eq } from 'drizzle-orm';
-
-await db.update(bookingRequests)
-  .set({ status: 'confirmed', confirmedAt: new Date() })
-  .where(eq(bookingRequests.id, bookingId));
-```
+Use the Bookings tab of `/ops`, or the actions in `lib/actions/booking-steps.actions.ts`. They check the status, set the final time and email the client. A plain update of `status` does none of that.
 
 ## Email Configuration
 

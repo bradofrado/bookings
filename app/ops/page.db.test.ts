@@ -67,8 +67,9 @@ describe('/ops', () => {
     expect(row('Old Booking')).toContain('Couple session');
     expect(row('Old Booking')).toContain('5:00 PM');
     expect(row('New Request')).toContain('Couple session');
-    expect(row('New Request')).toContain('Not set');
+    expect(row('New Request')).toContain('Feb 1, 2030');
+    expect(row('New Request')).toContain('Preferred, morning');
     expect(row('Other Request')).toContain('Something else');
-    expect(row('Other Request')).toContain('Not set');
+    expect(row('Other Request')).toContain('Flexible');
   });
 });

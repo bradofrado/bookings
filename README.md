@@ -82,6 +82,18 @@ The files have fixed names in `images/site/import/`. Do not import into two data
 
 Contact form messages and the old booking form both fill `booking_requests`, which `/ops` shows. `createInquiry` in `lib/actions/inquiry.actions.ts` saves a contact form message, then emails the client and `BOOKING_NOTIFICATION_EMAIL`. The form and the server share the rules in `lib/inquiries/schema.ts`.
 
+Admins work through the requests in the Bookings tab of `/ops`. `lib/bookings/steps.ts` says what can be done in each status, and `lib/actions/booking-steps.actions.ts` does it:
+
+| Step | What it does | Email to the client |
+| --- | --- | --- |
+| Confirm | Sets the final service, `scheduled_date`, `scheduled_time` and location | Optional |
+| Reschedule | Changes them | Optional |
+| Cancel | Frees the time, and keeps it in the row | Optional |
+| Complete | Marks the session as done | None |
+| Reopen | Makes it a request again and clears the time | None |
+
+Two confirmed sessions cannot have the same date and time, because a unique index refuses the second one. The booking is saved before its email is sent. If the email fails, `/ops` says so and offers to send it again. A location that the admin types is saved in `other_location`, and `location_id` is then empty.
+
 A day without a time is `YYYY-MM-DD` text, never a `Date`. `lib/dates.ts` works out today in Denver, because the server runs in UTC.
 
 ## Change the database

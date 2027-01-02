@@ -53,7 +53,6 @@ const calls: { [Name in keyof typeof opsActions]: Parameters<(typeof opsActions)
   updateException: [1, { reason: 'Changed' }],
   deleteException: [2],
   getAllBookings: [],
-  updateBookingStatus: [1, 'confirmed'],
 };
 
 // Comes from the module, so an action that is added later is tested as well.
