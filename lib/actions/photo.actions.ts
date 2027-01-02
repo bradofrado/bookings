@@ -1,6 +1,6 @@
 'use server';
 
-import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { asc, desc, eq, inArray } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/admin';
@@ -14,6 +14,7 @@ import {
   newPhotoPathname,
   storePhoto,
 } from '@/lib/photos/files';
+import { lockSpot, type Transaction } from '@/lib/photos/lock-spot';
 import { PhotoError } from '@/lib/photos/photo-error';
 import { resizePhoto } from '@/lib/photos/resize-photo';
 import {
@@ -22,8 +23,6 @@ import {
   type PhotoSpotKey,
   type SingleSpotKey,
 } from '@/lib/photos/spots';
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const idSchema = z.number().int().positive().max(2_147_483_647);
 const idsSchema = z.array(idSchema).max(1000);
@@ -307,11 +306,6 @@ function parse<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, value: unknown): 
 
 function spotLabel(key: PhotoSpotKey) {
   return photoSpots.find((spot) => spot.key === key)?.label ?? key;
-}
-
-/** Makes changes to one spot wait for each other, until the transaction ends. */
-async function lockSpot(tx: Transaction, spot: PhotoSpotKey) {
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`photo spot ${spot}`}))`);
 }
 
 async function checkPhotosExist(tx: Transaction, ids: number[]) {
