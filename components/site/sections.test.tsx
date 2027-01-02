@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PhotoGrid } from './photo-grid';
+import { PhotoTiles } from './photo-tiles';
 import { TestimonialCards } from './testimonial-cards';
 import { coverScale } from './styles';
 
@@ -11,15 +12,18 @@ const photo = (name: string, width = 300, height = 200) => ({
   height,
 });
 
-describe('PhotoGrid', () => {
+describe.each([
+  ['PhotoGrid', PhotoGrid],
+  ['PhotoTiles', PhotoTiles],
+])('%s', (_, Photos) => {
   it('shows nothing when the list is empty', () => {
-    expect(renderToStaticMarkup(<PhotoGrid photos={[]} />)).toBe('');
+    expect(renderToStaticMarkup(<Photos photos={[]} />)).toBe('');
   });
 
   it('keeps the order of the list', () => {
     const names = ['one', 'two', 'three', 'four', 'five'];
     const html = renderToStaticMarkup(
-      <PhotoGrid photos={names.map((name) => photo(name))} />
+      <Photos photos={names.map((name) => photo(name))} />
     );
     expect([...html.matchAll(/alt="(\w+)"/g)].map((m) => m[1])).toEqual(names);
   });
