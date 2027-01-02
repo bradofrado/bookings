@@ -1,13 +1,7 @@
 import { Section, Text } from '@react-email/components';
 import * as React from 'react';
 import { formatDateText } from '@/lib/dates';
-import type { PreferredDate } from '@/lib/inquiries/schema';
-
-const timeOfDayLabels: Record<PreferredDate['timeOfDay'], string> = {
-  morning: 'morning',
-  evening: 'evening',
-  flexible: 'any time of day',
-};
+import { timeOfDayLabels, type PreferredDate } from '@/lib/inquiries/schema';
 
 /** One line for each date, or that the client is flexible. */
 export function describeDates(dates: PreferredDate[]): string {
