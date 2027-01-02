@@ -15,12 +15,12 @@ export function ServicePrices({
         <li key={value}>
           <h3 className="break-words text-lg">{label}</h3>
           <p className="mt-1 text-muted-foreground">
-            {formatPrice(price)}, {duration} min
+            {`${formatPrice(price)} · ${duration} min`}
           </p>
           <ButtonLink
             href={`${site.bookHref}?service=${encodeURIComponent(value)}`}
             label="Book"
-            hiddenLabel={label}
+            ariaLabel={`Book: ${label}`}
             className="mt-4"
           />
         </li>

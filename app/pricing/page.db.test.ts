@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import PricingPage from '@/app/pricing/page';
+import { SessionPage } from '@/components/site/session-page';
 import { faq } from '@/content/faq';
 import { db } from '@/lib/db';
 import { bookingServices, photoPlacements, photos } from '@/lib/db/schema';
 import { getInquiryFormOptions } from '@/lib/inquiries/form-options';
 import type { PhotoSpotKey } from '@/lib/photos/spots';
+import { servicePages } from '@/lib/services/pages';
 import type { InsertBookingService } from '@/lib/types/booking.types';
 
 // These have their own tests, and the header is async, which
@@ -46,14 +48,14 @@ const render = async () => renderToStaticMarkup(await PricingPage());
 const all = (html: string, pattern: RegExp) =>
   [...html.matchAll(pattern)].map((match) => match[1]);
 
-/** What the page says about each service, such as "Couple, $100, 40 min". */
+/** What the page says about each service, such as "Couple, $100 · 40 min". */
 const services = (html: string) =>
-  [...html.matchAll(/<li><h3[^>]*>(.*?)<\/h3><p[^>]*>(.*?)<\/p>/g)].map(
+  [...html.matchAll(/<li[^>]*><h3[^>]*>(.*?)<\/h3><p[^>]*>(.*?)<\/p>/g)].map(
     ([, label, details]) => `${label}, ${details}`
   );
 
 describe('/pricing', () => {
-  it('shows every service once, as on the contact form, with a button that chooses it', async () => {
+  it('shows every service once, as on its own page and the contact form, with a button that chooses it', async () => {
     await addService('couple', { label: 'Couple', page: 'couples', price: 10000 });
     await addService('big', { label: 'Big', page: 'families', price: 20000, duration: 75, displayOrder: 2 });
     await addService('small', { label: 'Small', page: 'families', displayOrder: 1 });
@@ -65,12 +67,22 @@ describe('/pricing', () => {
     const { serviceGroups } = await getInquiryFormOptions();
     const onForm = serviceGroups!.flatMap((group) => group.services);
     expect(services(html)).toEqual([
-      'Couple, $100, 40 min',
-      'Small, $150, 40 min',
-      'Big, $200, 75 min',
-      'Individual, $150, 40 min',
+      'Couple, $100 · 40 min',
+      'Small, $150 · 40 min',
+      'Big, $200 · 75 min',
+      'Individual, $150 · 40 min',
     ]);
-    expect(services(html)).toEqual(onForm.map(({ label }) => label));
+    expect(services(html).map((text) => text.replace(' ·', ','))).toEqual(
+      onForm.map(({ label }) => label)
+    );
+    const ownPages = await Promise.all(
+      servicePages.map(({ key }) =>
+        SessionPage({ title: '', intro: '', galleries: [], page: key })
+      )
+    );
+    expect(services(html)).toEqual(
+      ownPages.flatMap((page) => services(renderToStaticMarkup(page)))
+    );
     expect(all(html, /href="\/contact\?service=([^"]*)"/g)).toEqual(
       onForm.map(({ value }) => value)
     );
@@ -105,7 +117,7 @@ describe('/pricing', () => {
     expect(services(await render())).toEqual([]);
 
     await place('portraits.brand', 'visible');
-    expect(services(await render())).toEqual(['brand-shoot, $150, 40 min']);
+    expect(services(await render())).toEqual(['brand-shoot, $150 · 40 min']);
   });
 
   it('shows only the questions that have an answer', async () => {

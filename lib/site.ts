@@ -29,9 +29,9 @@ export const site: Site = {
   socialLinks: [],
   menu: [
     { label: 'Portfolio', path: '/portfolio', live: false },
-    { label: 'Couples', path: '/couples', live: false },
-    { label: 'Families', path: '/families', live: false },
-    { label: 'Portraits', path: '/portraits', live: false },
+    { label: 'Couples', path: '/couples', live: true },
+    { label: 'Families', path: '/families', live: true },
+    { label: 'Portraits', path: '/portraits', live: true },
     { label: 'Pricing', path: '/pricing', live: true },
     { label: 'About', path: '/about', live: true },
   ],

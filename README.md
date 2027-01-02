@@ -57,7 +57,13 @@ In code, every server action and route for admins calls `requireAdmin()` from `l
 
 ## Words on the pages
 
-The longer texts are in `content`, one file for each page.
+The longer texts are in `content`, one file for each page. `content/services.ts` holds those of `/couples`, `/families` and `/portraits`.
+
+`content/testimonials.ts` lists client reviews and the pages each one suits. Only add real reviews that the client agreed to have quoted.
+
+## Session pages
+
+`/couples`, `/families` and `/portraits` share `components/site/session-page.tsx`. Their sessions, lengths and prices come from the services in `/ops`, and a gallery without visible photos is left out. To add a fourth page, add its key to `lib/services/pages.ts` and `lib/services/queries.ts`, its gallery to `lib/photos/spots.ts`, its words to `content/services.ts`, its menu entry to `lib/site.ts`, and a `page.tsx` like the others.
 
 ## Page sections
 
