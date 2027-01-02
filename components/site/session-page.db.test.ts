@@ -82,6 +82,7 @@ describe('each page', () => {
     expect(alts(html)).toEqual([`${page} photo`]);
     expect(sessions(html)).toEqual([`${page}-session`]);
     expect(bookLinks(html)).toEqual([`/contact?service=${page}-session`]);
+    expect(html.match(/85\+ photos/g)).toHaveLength(1);
   });
 });
 
@@ -152,7 +153,7 @@ describe('with nothing to show', () => {
     const html = await render(PortraitsPage);
     expect(headings(html)).toEqual(['Sessions']);
     expect(html).toContain('Send me a message');
-    expect(html).not.toMatch(/<img|<figure/);
+    expect(html).not.toMatch(/<img|<figure|85\+/);
   });
 
   it('still works when the database fails', async () => {

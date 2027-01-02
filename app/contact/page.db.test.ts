@@ -74,6 +74,7 @@ describe('/contact', () => {
         '<option value="something-else">Something else</option>'
     );
     expect(html).not.toMatch(/Old|Closed|Loading/);
+    expect(html).toContain('get your photos within 3 days');
     expect(html).toContain('Park');
     expect(openDays(html)).toEqual([
       'Tuesday, January 15, 2030', 'Tuesday, January 22, 2030', 'Tuesday, January 29, 2030',
@@ -137,5 +138,6 @@ it('/contact/thank-you says that it is a request, and stays out of search engine
   expect(html).toContain('This is a request, not a booking yet.');
   expect(html).toContain('a receipt is on its way');
   expect(html).toContain('What happens next');
+  expect(html).toContain('get your photos within 3 days');
   expect(thankYouMetadata.robots).toEqual({ index: false });
 });

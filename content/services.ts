@@ -8,6 +8,9 @@ interface ServiceContent {
   description: string;
 }
 
+/** Shown once on each session page, above its sessions. */
+export const photoCount = 'Every session includes 85+ photos.';
+
 /**
  * The words on /couples, /families and /portraits. Sessions, lengths and prices
  * come from the database, so never write them here.

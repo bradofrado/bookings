@@ -6,7 +6,10 @@ const steps = [
     text: "I'll reply, usually within 24 hours, so that we can agree on a date, time and place.",
   },
   { title: 'The shoot', text: 'All you have to do is show up and enjoy it.' },
-  { title: 'The photos', text: 'You receive your finished photos.' },
+  {
+    title: 'The photos',
+    text: "You'll get your photos within 3 days. I email and text you a link to your online gallery, with a download PIN.",
+  },
 ];
 
 export function NextSteps() {
