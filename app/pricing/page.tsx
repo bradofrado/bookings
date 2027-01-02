@@ -19,6 +19,10 @@ export const metadata: Metadata = {
     'Prices and session lengths for couples, families and portraits with Kylie, and answers to common questions.',
 };
 
+// Otherwise the build loads the services to try the page, and fails when the
+// database is not ready.
+export const dynamic = 'force-dynamic';
+
 export default async function PricingPage() {
   const [photos, services] = await Promise.all([
     getPhotosForSpots([
