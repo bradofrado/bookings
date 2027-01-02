@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import AboutPage from '@/app/about/page';
+import { about } from '@/content/about';
 import { db } from '@/lib/db';
 import { photoPlacements, photos } from '@/lib/db/schema';
 import { defaultPhoto } from '@/lib/photos/queries';
@@ -60,5 +61,6 @@ describe('/about', () => {
     const html = await render();
     expect(alts(html)).toEqual(Array(3).fill(defaultPhoto.alt));
     expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html.match(/<p>/g)).toHaveLength(about.bio.length);
   });
 });

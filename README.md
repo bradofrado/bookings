@@ -57,7 +57,7 @@ In code, every server action and route for admins calls `requireAdmin()` from `l
 
 ## Words on the pages
 
-The longer texts are in `content`, one file for each page. Texts marked `PLACEHOLDER` still need the owner's own words.
+The longer texts are in `content`, one file for each page.
 
 ## Page sections
 

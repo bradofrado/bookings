@@ -12,7 +12,8 @@ export function IntroPanel({
 }: {
   photo: SitePhoto;
   title: string;
-  text: string;
+  /** A list shows each entry as its own paragraph. */
+  text: string | string[];
   button: SiteLink;
   /** Use h1 when the panel holds the title of the page. */
   headingLevel?: 'h1' | 'h2';
@@ -35,9 +36,11 @@ export function IntroPanel({
         <Heading className="site-heading text-2xl text-foreground md:text-3xl">
           {title}
         </Heading>
-        <p className="mt-5 break-words leading-relaxed text-foreground">
-          {text}
-        </p>
+        <div className="mt-5 space-y-4 break-words leading-relaxed text-foreground">
+          {[text].flat().map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
         <ButtonLink {...button} className="mt-8" />
       </div>
     </div>
