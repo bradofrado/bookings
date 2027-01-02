@@ -24,6 +24,7 @@ vi.mock('@/components/ui/sheet', () => {
 });
 
 const startingMenu = structuredClone(site.menu);
+const startingSocialLinks = site.socialLinks;
 
 beforeEach(() => {
   signInAs(null);
@@ -32,7 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   site.menu = structuredClone(startingMenu);
-  site.socialLinks = [];
+  site.socialLinks = startingSocialLinks;
 });
 
 const hrefs = (html: string) =>
@@ -48,7 +49,11 @@ function setLive(...paths: string[]) {
   for (const entry of site.menu) entry.live = paths.includes(entry.path);
 }
 
-const contactHrefs = [`mailto:${site.email}`, site.phone.href];
+const contactHrefs = [
+  `mailto:${site.email}`,
+  site.phone.href,
+  'https://www.instagram.com/co.meadow/',
+];
 
 describe('with no live pages', () => {
   it('links to the sections of the home page', async () => {

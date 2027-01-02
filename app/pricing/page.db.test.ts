@@ -120,10 +120,12 @@ describe('/pricing', () => {
     expect(services(await render())).toEqual(['brand-shoot, $150 · 40 min']);
   });
 
-  it('shows only the questions that have an answer', async () => {
+  it('shows all eight questions, each with an answer', async () => {
     const html = await render();
+    expect(faq).toHaveLength(8);
     for (const { question, answer } of faq) {
-      expect(html.includes(question)).toBe(answer !== '');
+      expect(answer).not.toBe('');
+      expect(html).toContain(question);
     }
   });
 });

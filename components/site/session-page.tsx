@@ -1,5 +1,6 @@
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { photoCount } from '@/content/services';
 import { testimonials } from '@/content/testimonials';
 import { describeError } from '@/lib/describe-error';
 import { getPhotosForSpots } from '@/lib/photos/queries';
@@ -58,7 +59,14 @@ export async function SessionPage({
           </section>
         ))}
         <section className="space-y-8 md:space-y-12">
-          <SectionHeading title="Sessions" />
+          <div>
+            <SectionHeading title="Sessions" />
+            {services.length > 0 ? (
+              <p className="mt-4 px-6 text-center text-lg leading-relaxed text-foreground">
+                {photoCount}
+              </p>
+            ) : null}
+          </div>
           {services.length > 0 ? (
             <SessionList services={services} />
           ) : (

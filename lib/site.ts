@@ -26,7 +26,7 @@ export const site: Site = {
   email: 'hello@comeadow.com',
   phone: { label: '(801) 671-9331', href: 'tel:+18016719331' },
   bookHref: '/contact',
-  socialLinks: [],
+  socialLinks: [{ label: 'Instagram', href: 'https://www.instagram.com/co.meadow/' }],
   menu: [
     { label: 'Portfolio', path: '/portfolio', live: true },
     { label: 'Couples', path: '/couples', live: true },
