@@ -5,14 +5,14 @@ import {
   bookingServices,
   bookingLocations,
   bookingRequests,
-  bookingAvailability,
-  bookingAvailabilityExceptions,
 } from '../db/schema';
-import { eq, and, lte, gte, or, isNull, sql } from 'drizzle-orm';
+import { eq, and, or, sql } from 'drizzle-orm';
 import { sendEmail } from '../email/send-email';
 import { format } from 'date-fns';
 import { BOOKING_NOTIFICATION_EMAIL } from '../email/booking-notification-email';
-import { getDayOfWeek } from '../dates';
+import { getLastDayOfMonth, getTodayInDenver, isMonthText } from '../dates';
+import { getHoursByDay } from '../bookings/hours';
+import { describeError } from '../describe-error';
 import { formatPrice } from '../utils';
 import { BookingConfirmationEmail } from '@/components/email/booking-confirmation-email';
 import { AdminBookingNotificationEmail } from '@/components/email/admin-booking-notification-email';
@@ -229,112 +229,39 @@ export async function getAvailableSlots(date: Date | string): Promise<
     // Format date for database query (YYYY-MM-DD)
     const dateStr = typeof date === 'string' ? date : format(date, 'yyyy-MM-dd');
 
-    // Get day of week (0 = Sunday, 6 = Saturday)
-    const dayOfWeek = getDayOfWeek(dateStr);
-
-    // Check for exceptions on this specific date
-    const exceptions = await db
-      .select()
-      .from(bookingAvailabilityExceptions)
-      .where(eq(bookingAvailabilityExceptions.date, dateStr));
-
-    // Check if the day is completely blacked out
-    const blackoutException = exceptions.find(
-      (ex) => ex.type === 'blackout' && ex.allDay
-    );
-
-    if (blackoutException) {
-      return {
-        success: true,
-        data: {
-          slots: [],
-          isBlackedOut: true,
-        },
-      };
-    }
-
-    // Check for custom hours exception
-    const customHoursException = exceptions.find(
-      (ex) => ex.type === 'customHours'
-    );
-
-    // If there are custom hours, use those instead of regular availability
-    if (
-      customHoursException &&
-      customHoursException.startTime &&
-      customHoursException.endTime
-    ) {
-      return {
-        success: true,
-        data: {
-          slots: [
-            {
-              startTime: customHoursException.startTime,
-              endTime: customHoursException.endTime,
-            },
-          ],
-          isBlackedOut: false,
-        },
-      };
-    }
-
-    // Get regular availability for this day of week
-    const regularAvailability = await db
-      .select()
-      .from(bookingAvailability)
-      .where(
-        and(
-          eq(bookingAvailability.dayOfWeek, dayOfWeek),
-          eq(bookingAvailability.isActive, true),
-          // Check if date is within effective date range
-          or(
-            isNull(bookingAvailability.effectiveFrom),
-            lte(bookingAvailability.effectiveFrom, dateStr)
-          ),
-          or(
-            isNull(bookingAvailability.effectiveUntil),
-            gte(bookingAvailability.effectiveUntil, dateStr)
-          )
-        )
-      );
-
-    // Filter out any time slots that have partial blackouts
-    const partialBlackouts = exceptions.filter(
-      (ex) => ex.type === 'blackout' && !ex.allDay && ex.startTime && ex.endTime
-    );
-
-    let availableSlots = regularAvailability.map((slot) => ({
-      startTime: slot.startTime,
-      endTime: slot.endTime,
-    }));
-
-    // Remove slots that overlap with partial blackouts
-    if (partialBlackouts.length > 0) {
-      availableSlots = availableSlots.filter((slot) => {
-        return !partialBlackouts.some((blackout) => {
-          // Check if slot overlaps with blackout
-          // A slot overlaps if it starts before blackout ends AND ends after blackout starts
-          return (
-            slot.startTime < blackout.endTime! &&
-            slot.endTime > blackout.startTime!
-          );
-        });
-      });
-    }
-
-    return {
-      success: true,
-      data: {
-        slots: availableSlots,
-        isBlackedOut: false,
-      },
-    };
+    const hours = (await getHoursByDay(dateStr, dateStr)).get(dateStr);
+    if (!hours) throw new Error('Not a date');
+    return { success: true, data: hours };
   } catch (error) {
     console.error('Failed to fetch available slots:', error);
     return {
       success: false,
       error: 'Failed to load available time slots',
     };
+  }
+}
+
+/**
+ * The days of a `YYYY-MM` month that a client can ask for: after today in
+ * Denver, and with working hours. `createInquiry` refuses all other days.
+ */
+export async function getAvailableDays(
+  month: string
+): Promise<{ success: true; data: string[] } | { success: false; error: string }> {
+  try {
+    if (typeof month !== 'string' || !isMonthText(month)) throw new Error('Not a month');
+
+    const hours = await getHoursByDay(`${month}-01`, getLastDayOfMonth(month));
+    const today = getTodayInDenver();
+    return {
+      success: true,
+      data: [...hours].flatMap(([day, { slots }]) =>
+        day > today && slots.length > 0 ? [day] : []
+      ),
+    };
+  } catch (error) {
+    console.error('Failed to fetch available days:', describeError(error));
+    return { success: false, error: 'Failed to load available days' };
   }
 }
 
