@@ -1,6 +1,6 @@
 # Bookings
 
-The website of Meadow & Co Photography ([comeadow.com](https://www.comeadow.com)): a public page with a booking form, and an admin area at `/ops`. Built with Next.js, Postgres (Drizzle), Supabase sign-in, Resend email and Vercel Blob.
+The website of Meadow & Co Photography ([comeadow.com](https://www.comeadow.com)): the public pages with a contact form, and an admin area at `/ops`. Built with Next.js, Postgres (Drizzle), Supabase sign-in, Resend email and Vercel Blob.
 
 ## Set up
 
@@ -57,9 +57,13 @@ In code, every server action and route for admins calls `requireAdmin()` from `l
 
 ## Words on the pages
 
-The longer texts are in `content`, one file for each page. `content/services.ts` holds those of `/couples`, `/families` and `/portraits`.
+The longer texts are in `content`, one file for each page. `content/home.ts` holds those of the home page. `content/services.ts` holds those of `/couples`, `/families` and `/portraits`.
 
 `content/testimonials.ts` lists client reviews and the pages each one suits. Only add real reviews that the client agreed to have quoted.
+
+## Old links
+
+The site used to be one page. `components/old-links.tsx` sends links to its parts, such as `/#booking`, to the pages that replaced them. It runs in the browser, because the part after `#` never reaches the server.
 
 ## Session pages
 

@@ -2,15 +2,17 @@ import type { StaticImageData } from 'next/image';
 import Ellis3 from '@/assets/images/ellis-3.jpeg';
 import Ellis7 from '@/assets/images/ellis-7.jpeg';
 import Family from '@/assets/images/family.jpeg';
-import Hero from '@/assets/images/hero.jpg';
+import HeroPhoto from '@/assets/images/hero.jpg';
 import Kylie from '@/assets/images/kylie-1.jpeg';
 import Truscott2 from '@/assets/images/truscott-2.jpeg';
 import { ButtonLink } from '@/components/site/button-link';
 import { CommonQuestions } from '@/components/site/common-questions';
 import { CtaBanner } from '@/components/site/cta-banner';
+import { Hero } from '@/components/site/hero';
 import { IntroPanel } from '@/components/site/intro-panel';
 import { LinkRow } from '@/components/site/link-row';
 import { LinkTiles } from '@/components/site/link-tiles';
+import { OverlapPanel } from '@/components/site/overlap-panel';
 import { PageBanner } from '@/components/site/page-banner';
 import { PhotoBanner } from '@/components/site/photo-banner';
 import { PhotoGrid } from '@/components/site/photo-grid';
@@ -28,7 +30,7 @@ const sample = (image: StaticImageData, name: string): SitePhoto => ({
   height: image.height,
 });
 
-const hero = sample(Hero, 'hero');
+const hero = sample(HeroPhoto, 'hero');
 const family = sample(Family, 'family');
 const portrait = sample(Kylie, 'portrait');
 const couple = sample(Ellis7, 'couple, landscape');
@@ -78,6 +80,13 @@ function Sample({
 export function SectionSamples() {
   return (
     <main className="space-y-16 pb-16">
+      <Sample name="Hero">
+        <Hero photo={hero} title="Sample title" button={button} />
+      </Sample>
+      <Sample name="Hero, white photo and long text">
+        <Hero photo={white} title={longTitle} button={longLabel} />
+      </Sample>
+
       <Sample name="PageBanner">
         <PageBanner photo={hero} title="Sample title" text={short} />
       </Sample>
@@ -139,6 +148,13 @@ export function SectionSamples() {
       </Sample>
       <Sample name="IntroPanel, long text">
         <IntroPanel photo={portrait} title={longTitle} text={`${long} ${long}`} button={longLabel} />
+      </Sample>
+
+      <Sample name="OverlapPanel">
+        <OverlapPanel photos={[couple, portrait]} title="Sample panel" text={short} button={button} />
+      </Sample>
+      <Sample name="OverlapPanel, long text">
+        <OverlapPanel photos={[portrait, family]} title={longTitle} text={long} button={longLabel} />
       </Sample>
 
       <Sample name="PhotoGrid">
