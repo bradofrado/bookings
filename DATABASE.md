@@ -26,7 +26,9 @@ This project uses PostgreSQL with Drizzle ORM to persist booking requests and ma
    - 16 exceptions seeded for February 2026 blocked slots
 
 5. **booking_requests** - Customer booking submissions
-   - Fields: id, name, email, phone, serviceId (FK), locationId (FK), requestedDate, requestedTime, status, notes, confirmedAt, timestamps
+   - Fields: id, name, email, phone, serviceId (FK), locationId (FK), requestedDate, requestedTime, status, notes, confirmedAt, contactMethod, preferredDates, datesFlexible, preferredLocations, otherLocation, instagramHandle, referralSource, scheduledDate, scheduledTime, ipHash, timestamps
+   - An empty serviceId means "Something else". requestedDate and requestedTime come from the old booking form only
+   - Two confirmed rows cannot have the same scheduledDate and scheduledTime
    - Foreign keys to services and locations with RESTRICT delete
    - Status values: pending, confirmed, cancelled, completed
 

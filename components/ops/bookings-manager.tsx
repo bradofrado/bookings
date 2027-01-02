@@ -49,6 +49,18 @@ function formatTimeSlot(time24: string): string {
   return `${hour12}:${minutes} ${ampm}`;
 }
 
+const NOT_SET = 'Not set';
+
+/** New requests have no service when the client chose "Something else". */
+function serviceLabel(booking: BookingRequestWithDetails): string {
+  return booking.service?.label ?? 'Something else';
+}
+
+/** Only the old booking form asks for an exact date and time. */
+function requestedDateLabel(booking: BookingRequestWithDetails, pattern: string): string {
+  return booking.requestedDate ? format(new Date(booking.requestedDate), pattern) : NOT_SET;
+}
+
 export function BookingsManager({ initialBookings }: BookingsManagerProps) {
   const [bookings, setBookings] = useState(initialBookings);
   const [selectedBooking, setSelectedBooking] = useState<BookingRequestWithDetails | null>(null);
@@ -120,10 +132,12 @@ export function BookingsManager({ initialBookings }: BookingsManagerProps) {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col">
-                      <span className="text-sm">{booking.service.label}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {formatPrice(booking.service.price)}
-                      </span>
+                      <span className="text-sm">{serviceLabel(booking)}</span>
+                      {booking.service && (
+                        <span className="text-xs text-muted-foreground">
+                          {formatPrice(booking.service.price)}
+                        </span>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -134,11 +148,13 @@ export function BookingsManager({ initialBookings }: BookingsManagerProps) {
                   <TableCell>
                     <div className="flex flex-col">
                       <span className="text-sm">
-                        {format(new Date(booking.requestedDate), 'MMM d, yyyy')}
+                        {requestedDateLabel(booking, 'MMM d, yyyy')}
                       </span>
-                      <span className="text-xs text-muted-foreground">
-                        {formatTimeSlot(booking.requestedTime)}
-                      </span>
+                      {booking.requestedTime && (
+                        <span className="text-xs text-muted-foreground">
+                          {formatTimeSlot(booking.requestedTime)}
+                        </span>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -212,7 +228,7 @@ export function BookingsManager({ initialBookings }: BookingsManagerProps) {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Phone:</span>
-                    <span className="text-sm font-medium">{selectedBooking.phone}</span>
+                    <span className="text-sm font-medium">{selectedBooking.phone ?? NOT_SET}</span>
                   </div>
                 </div>
               </div>
@@ -224,18 +240,18 @@ export function BookingsManager({ initialBookings }: BookingsManagerProps) {
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Service:</span>
-                    <span className="text-sm font-medium">{selectedBooking.service.label}</span>
+                    <span className="text-sm font-medium">{serviceLabel(selectedBooking)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Price:</span>
                     <span className="text-sm font-medium">
-                      {formatPrice(selectedBooking.service.price)}
+                      {selectedBooking.service ? formatPrice(selectedBooking.service.price) : NOT_SET}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Duration:</span>
                     <span className="text-sm font-medium">
-                      {selectedBooking.service.duration} minutes
+                      {selectedBooking.service ? `${selectedBooking.service.duration} minutes` : NOT_SET}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -255,13 +271,13 @@ export function BookingsManager({ initialBookings }: BookingsManagerProps) {
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Date:</span>
                     <span className="text-sm font-medium">
-                      {format(new Date(selectedBooking.requestedDate), 'MMMM d, yyyy')}
+                      {requestedDateLabel(selectedBooking, 'MMMM d, yyyy')}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Time:</span>
                     <span className="text-sm font-medium">
-                      {formatTimeSlot(selectedBooking.requestedTime)}
+                      {selectedBooking.requestedTime ? formatTimeSlot(selectedBooking.requestedTime) : NOT_SET}
                     </span>
                   </div>
                   <div className="flex justify-between">

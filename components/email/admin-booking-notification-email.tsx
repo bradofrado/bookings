@@ -6,14 +6,14 @@ interface AdminBookingNotificationEmailProps {
   bookingId: number;
   customerName: string;
   customerEmail: string;
-  customerPhone: string;
-  serviceName: string;
-  servicePrice: string;
-  serviceDuration: number;
+  customerPhone?: string;
+  serviceName?: string;
+  servicePrice?: string;
+  serviceDuration?: number;
   locationName: string;
   locationAddress?: string;
-  bookingDate: string;
-  bookingTime: string;
+  bookingDate?: string;
+  bookingTime?: string;
   notes?: string;
 }
 
@@ -21,14 +21,14 @@ export const AdminBookingNotificationEmail = ({
   bookingId,
   customerName,
   customerEmail,
-  customerPhone,
-  serviceName,
-  servicePrice,
+  customerPhone = 'Not set',
+  serviceName = 'Something else',
+  servicePrice = 'Not set',
   serviceDuration,
   locationName,
   locationAddress,
-  bookingDate,
-  bookingTime,
+  bookingDate = 'Not set',
+  bookingTime = 'Not set',
   notes,
 }: AdminBookingNotificationEmailProps) => {
   return (
@@ -120,7 +120,7 @@ export const AdminBookingNotificationEmail = ({
             Duration
           </Text>
           <Text className="text-brand-charcoal text-base leading-relaxed m-0">
-            {serviceDuration} minutes
+            {serviceDuration ? `${serviceDuration} minutes` : 'Not set'}
           </Text>
         </Section>
 

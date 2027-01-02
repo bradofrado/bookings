@@ -4,25 +4,25 @@ import { EmailLayout } from './email-layout';
 
 interface BookingConfirmationEmailProps {
   customerName: string;
-  serviceName: string;
-  servicePrice: string;
-  serviceDuration: number;
+  serviceName?: string;
+  servicePrice?: string;
+  serviceDuration?: number;
   locationName: string;
   locationAddress?: string;
-  bookingDate: string;
-  bookingTime: string;
+  bookingDate?: string;
+  bookingTime?: string;
   notes?: string;
 }
 
 export const BookingConfirmationEmail = ({
   customerName,
-  serviceName,
-  servicePrice,
+  serviceName = 'Something else',
+  servicePrice = 'Not set',
   serviceDuration,
   locationName,
   locationAddress,
-  bookingDate,
-  bookingTime,
+  bookingDate = 'Not set',
+  bookingTime = 'Not set',
   notes,
 }: BookingConfirmationEmailProps) => {
   return (
@@ -68,7 +68,7 @@ export const BookingConfirmationEmail = ({
             Duration
           </Text>
           <Text className="text-brand-charcoal text-base leading-relaxed m-0">
-            {serviceDuration} minutes
+            {serviceDuration ? `${serviceDuration} minutes` : 'Not set'}
           </Text>
         </Section>
 

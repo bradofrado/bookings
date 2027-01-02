@@ -11,6 +11,8 @@ export const resend = new Resend(process.env.RESEND_API_KEY);
 interface EmailRequest {
   to: string;
   subject: string;
+  /** Who gets the answer when someone replies. */
+  replyTo?: string;
   html?: string;
   react?: ReactElement;
 }
@@ -31,6 +33,7 @@ export async function sendEmail(request: EmailRequest) {
   return resend.emails.send({
     from: 'Meadow & Co <info@comeadow.com>',
     to: request.to,
+    replyTo: request.replyTo,
     subject: request.subject,
     html: htmlContent,
   });
