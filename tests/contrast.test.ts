@@ -41,13 +41,16 @@ describe('text contrast', () => {
     }
   );
 
-  it('ivory text is readable on a white photo under the tint', () => {
-    const source = readFileSync(
-      new URL('../components/site/tinted-photo.tsx', import.meta.url),
-      'utf8'
-    );
-    const tint = Number(source.match(/bg-black\/(\d+)/)?.[1]) / 100;
-    const whiteUnderTint: Rgb = [1 - tint, 1 - tint, 1 - tint];
-    expect(contrast(token('brand-ivory'), whiteUnderTint)).toBeGreaterThanOrEqual(4.5);
-  });
+  it.each(['tinted-photo', 'link-tiles'])(
+    'ivory text is readable on a white photo under the tint of %s',
+    (file) => {
+      const source = readFileSync(
+        new URL(`../components/site/${file}.tsx`, import.meta.url),
+        'utf8'
+      );
+      const tint = Number(source.match(/(?:bg|from)-black\/(\d+)/)?.[1]) / 100;
+      const whiteUnderTint: Rgb = [1 - tint, 1 - tint, 1 - tint];
+      expect(contrast(token('brand-ivory'), whiteUnderTint)).toBeGreaterThanOrEqual(4.5);
+    }
+  );
 });

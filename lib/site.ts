@@ -28,7 +28,7 @@ export const site: Site = {
   bookHref: '/contact',
   socialLinks: [],
   menu: [
-    { label: 'Portfolio', path: '/portfolio', live: false },
+    { label: 'Portfolio', path: '/portfolio', live: true },
     { label: 'Couples', path: '/couples', live: true },
     { label: 'Families', path: '/families', live: true },
     { label: 'Portraits', path: '/portraits', live: true },
