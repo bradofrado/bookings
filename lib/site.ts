@@ -33,7 +33,7 @@ export const site: Site = {
     { label: 'Families', path: '/families', live: false },
     { label: 'Portraits', path: '/portraits', live: false },
     { label: 'Pricing', path: '/pricing', live: false },
-    { label: 'About', path: '/about', live: false },
+    { label: 'About', path: '/about', live: true },
   ],
 };
 
@@ -48,4 +48,19 @@ export function getMenuLinks(): SiteLink[] {
   const live = site.menu.filter((entry) => entry.live);
   if (live.length === 0) return sectionLinks;
   return live.map(({ label, path }) => ({ label, href: path }));
+}
+
+/**
+ * The links of `LinkRow`. Contact leads wherever the Book buttons do, and
+ * Portfolio leads to the photos on the home page until its own page is live.
+ */
+export function getLinkRow(): [SiteLink, SiteLink, SiteLink] {
+  const portfolioLive = site.menu.some(
+    ({ path, live }) => path === '/portfolio' && live
+  );
+  return [
+    { label: 'About', href: '/about' },
+    { label: 'Portfolio', href: portfolioLive ? '/portfolio' : '/#gallery' },
+    { label: 'Contact', href: site.bookHref },
+  ];
 }

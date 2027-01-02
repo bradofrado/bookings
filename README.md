@@ -55,6 +55,10 @@ In code, every server action and route for admins calls `requireAdmin()` from `l
 
 `lib/site.ts` holds the menu, the address of every Book button, the email, the phone number and the social links. The header, the mobile menu and the footer all read it. When you add a page, set its menu entry to `live: true` in the same change.
 
+## Words on the pages
+
+The longer texts are in `content`, one file for each page.
+
 ## Page sections
 
 The shared sections of the public pages are in `components/site`. With `pnpm dev` running, <http://localhost:3000/dev/sections> shows them all with sample content. It is a 404 in production.

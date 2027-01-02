@@ -10,7 +10,9 @@ import { CtaBanner } from '@/components/site/cta-banner';
 import { IntroPanel } from '@/components/site/intro-panel';
 import { LinkRow } from '@/components/site/link-row';
 import { PageBanner } from '@/components/site/page-banner';
+import { PhotoBanner } from '@/components/site/photo-banner';
 import { PhotoGrid } from '@/components/site/photo-grid';
+import { PhotoTiles } from '@/components/site/photo-tiles';
 import { SectionHeading } from '@/components/site/section-heading';
 import { SplitRow } from '@/components/site/split-row';
 import { TestimonialCards } from '@/components/site/testimonial-cards';
@@ -83,6 +85,10 @@ export function SectionSamples() {
         <PageBanner photo={white} title={longTitle} text={long} />
       </Sample>
 
+      <Sample name="PhotoBanner">
+        <PhotoBanner photo={hero} />
+      </Sample>
+
       <Sample name="SectionHeading">
         <SectionHeading eyebrow="Small line" title="Sample heading" />
       </Sample>
@@ -130,6 +136,16 @@ export function SectionSamples() {
       </Sample>
       <Sample name="PhotoGrid, empty list (shows nothing)">
         <PhotoGrid photos={[]} />
+      </Sample>
+
+      <Sample name="PhotoTiles">
+        <PhotoTiles photos={grid} />
+      </Sample>
+      <Sample name="PhotoTiles, one photo">
+        <PhotoTiles photos={[portrait]} />
+      </Sample>
+      <Sample name="PhotoTiles, empty list (shows nothing)">
+        <PhotoTiles photos={[]} />
       </Sample>
 
       <Sample name="TestimonialCards">
