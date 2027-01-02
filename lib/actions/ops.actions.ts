@@ -11,6 +11,7 @@ import {
 import { eq, asc, desc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/admin';
+import { describeError } from '@/lib/describe-error';
 import { isGallerySpotKey, type GallerySpotKey } from '@/lib/photos/spots';
 import { isServicePage, type ServicePage } from '@/lib/services/pages';
 
@@ -37,7 +38,7 @@ export async function getAllServices() {
       .orderBy(asc(bookingServices.displayOrder));
     return { success: true as const, data: services };
   } catch (error) {
-    console.error('Failed to fetch services:', error);
+    console.error('Failed to fetch services:', describeError(error));
     return { success: false as const, error: 'Failed to load services' };
   }
 }
@@ -64,7 +65,7 @@ export async function createService(data: {
     revalidatePath('/', 'layout');
     return { success: true as const, data: service };
   } catch (error) {
-    console.error('Failed to create service:', error);
+    console.error('Failed to create service:', describeError(error));
     return { success: false as const, error: 'Failed to create service' };
   }
 }
@@ -98,7 +99,7 @@ export async function updateService(
     revalidatePath('/', 'layout');
     return { success: true as const, data: service };
   } catch (error) {
-    console.error('Failed to update service:', error);
+    console.error('Failed to update service:', describeError(error));
     return { success: false as const, error: 'Failed to update service' };
   }
 }
@@ -112,7 +113,7 @@ export async function deleteService(id: number) {
     revalidatePath('/', 'layout');
     return { success: true as const };
   } catch (error) {
-    console.error('Failed to delete service:', error);
+    console.error('Failed to delete service:', describeError(error));
     return {
       success: false as const,
       error: 'Failed to delete service. It may be referenced by existing bookings.',
@@ -138,7 +139,7 @@ export async function reorderServices(
     revalidatePath('/', 'layout');
     return { success: true as const };
   } catch (error) {
-    console.error('Failed to reorder services:', error);
+    console.error('Failed to reorder services:', describeError(error));
     return { success: false as const, error: 'Failed to reorder services' };
   }
 }
@@ -156,7 +157,7 @@ export async function getAllLocations() {
       .orderBy(asc(bookingLocations.displayOrder));
     return { success: true as const, data: locations };
   } catch (error) {
-    console.error('Failed to fetch locations:', error);
+    console.error('Failed to fetch locations:', describeError(error));
     return { success: false as const, error: 'Failed to load locations' };
   }
 }
@@ -177,7 +178,7 @@ export async function createLocation(data: {
     revalidatePath('/', 'layout');
     return { success: true as const, data: location };
   } catch (error) {
-    console.error('Failed to create location:', error);
+    console.error('Failed to create location:', describeError(error));
     return { success: false as const, error: 'Failed to create location' };
   }
 }
@@ -205,7 +206,7 @@ export async function updateLocation(
     revalidatePath('/', 'layout');
     return { success: true as const, data: location };
   } catch (error) {
-    console.error('Failed to update location:', error);
+    console.error('Failed to update location:', describeError(error));
     return { success: false as const, error: 'Failed to update location' };
   }
 }
@@ -219,7 +220,7 @@ export async function deleteLocation(id: number) {
     revalidatePath('/', 'layout');
     return { success: true as const };
   } catch (error) {
-    console.error('Failed to delete location:', error);
+    console.error('Failed to delete location:', describeError(error));
     return {
       success: false as const,
       error: 'Failed to delete location. It may be referenced by existing bookings.',
@@ -245,7 +246,7 @@ export async function reorderLocations(
     revalidatePath('/', 'layout');
     return { success: true as const };
   } catch (error) {
-    console.error('Failed to reorder locations:', error);
+    console.error('Failed to reorder locations:', describeError(error));
     return { success: false as const, error: 'Failed to reorder locations' };
   }
 }
@@ -263,7 +264,7 @@ export async function getAllAvailability() {
       .orderBy(asc(bookingAvailability.dayOfWeek), asc(bookingAvailability.startTime));
     return { success: true as const, data: availability };
   } catch (error) {
-    console.error('Failed to fetch availability:', error);
+    console.error('Failed to fetch availability:', describeError(error));
     return { success: false as const, error: 'Failed to load availability' };
   }
 }
@@ -285,7 +286,7 @@ export async function createAvailability(data: {
     revalidatePath('/');
     return { success: true as const, data: slot };
   } catch (error) {
-    console.error('Failed to create availability:', error);
+    console.error('Failed to create availability:', describeError(error));
     return { success: false as const, error: 'Failed to create availability slot' };
   }
 }
@@ -314,7 +315,7 @@ export async function updateAvailability(
     revalidatePath('/');
     return { success: true as const, data: slot };
   } catch (error) {
-    console.error('Failed to update availability:', error);
+    console.error('Failed to update availability:', describeError(error));
     return { success: false as const, error: 'Failed to update availability slot' };
   }
 }
@@ -329,7 +330,7 @@ export async function deleteAvailability(id: number) {
     revalidatePath('/');
     return { success: true as const };
   } catch (error) {
-    console.error('Failed to delete availability:', error);
+    console.error('Failed to delete availability:', describeError(error));
     return { success: false as const, error: 'Failed to delete availability slot' };
   }
 }
@@ -347,7 +348,7 @@ export async function getAllExceptions() {
       .orderBy(asc(bookingAvailabilityExceptions.date));
     return { success: true as const, data: exceptions };
   } catch (error) {
-    console.error('Failed to fetch exceptions:', error);
+    console.error('Failed to fetch exceptions:', describeError(error));
     return { success: false as const, error: 'Failed to load exceptions' };
   }
 }
@@ -372,7 +373,7 @@ export async function createException(data: {
     revalidatePath('/');
     return { success: true as const, data: exception };
   } catch (error) {
-    console.error('Failed to create exception:', error);
+    console.error('Failed to create exception:', describeError(error));
     return { success: false as const, error: 'Failed to create exception' };
   }
 }
@@ -401,7 +402,7 @@ export async function updateException(
     revalidatePath('/');
     return { success: true as const, data: exception };
   } catch (error) {
-    console.error('Failed to update exception:', error);
+    console.error('Failed to update exception:', describeError(error));
     return { success: false as const, error: 'Failed to update exception' };
   }
 }
@@ -418,7 +419,7 @@ export async function deleteException(id: number) {
     revalidatePath('/');
     return { success: true as const };
   } catch (error) {
-    console.error('Failed to delete exception:', error);
+    console.error('Failed to delete exception:', describeError(error));
     return { success: false as const, error: 'Failed to delete exception' };
   }
 }
@@ -439,7 +440,7 @@ export async function getAllBookings() {
     });
     return { success: true as const, data: bookings };
   } catch (error) {
-    console.error('Failed to fetch bookings:', error);
+    console.error('Failed to fetch bookings:', describeError(error));
     return { success: false as const, error: 'Failed to load bookings' };
   }
 }
