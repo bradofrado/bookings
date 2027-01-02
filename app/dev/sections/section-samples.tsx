@@ -6,6 +6,7 @@ import Hero from '@/assets/images/hero.jpg';
 import Kylie from '@/assets/images/kylie-1.jpeg';
 import Truscott2 from '@/assets/images/truscott-2.jpeg';
 import { ButtonLink } from '@/components/site/button-link';
+import { CommonQuestions } from '@/components/site/common-questions';
 import { CtaBanner } from '@/components/site/cta-banner';
 import { IntroPanel } from '@/components/site/intro-panel';
 import { LinkRow } from '@/components/site/link-row';
@@ -15,6 +16,7 @@ import { PhotoBanner } from '@/components/site/photo-banner';
 import { PhotoGrid } from '@/components/site/photo-grid';
 import { PhotoTiles } from '@/components/site/photo-tiles';
 import { SectionHeading } from '@/components/site/section-heading';
+import { ServicePrices } from '@/components/site/service-prices';
 import { SplitRow } from '@/components/site/split-row';
 import { TestimonialCards } from '@/components/site/testimonial-cards';
 import type { SitePhoto } from '@/components/site/types';
@@ -121,6 +123,16 @@ export function SectionSamples() {
           link={longLabel}
         />
       </Sample>
+      <Sample name="SplitRow with ServicePrices">
+        <SplitRow photo={couple} title="Sample row">
+          <ServicePrices
+            services={[
+              { value: 'sample', label: 'Sample service', price: 0, duration: 0 },
+              { value: 'sample-long', label: longTitle, price: 0, duration: 0 },
+            ]}
+          />
+        </SplitRow>
+      </Sample>
 
       <Sample name="IntroPanel">
         <IntroPanel photo={portrait} title="Sample intro" text={short} button={button} />
@@ -190,6 +202,18 @@ export function SectionSamples() {
       </Sample>
       <Sample name="TestimonialCards, empty list (shows nothing)">
         <TestimonialCards testimonials={[]} />
+      </Sample>
+
+      <Sample name="CommonQuestions">
+        <CommonQuestions
+          questions={[
+            { question: 'A sample question?', answer: short },
+            { question: `${longTitle}?`, answer: long },
+          ]}
+        />
+      </Sample>
+      <Sample name="CommonQuestions, none answered (shows nothing)">
+        <CommonQuestions questions={[{ question: 'A sample question?', answer: '' }]} />
       </Sample>
 
       <Sample name="LinkRow">

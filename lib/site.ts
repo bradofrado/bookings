@@ -32,7 +32,7 @@ export const site: Site = {
     { label: 'Couples', path: '/couples', live: true },
     { label: 'Families', path: '/families', live: true },
     { label: 'Portraits', path: '/portraits', live: true },
-    { label: 'Pricing', path: '/pricing', live: false },
+    { label: 'Pricing', path: '/pricing', live: true },
     { label: 'About', path: '/about', live: true },
   ],
 };
